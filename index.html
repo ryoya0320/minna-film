@@ -3,108 +3,159 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>みんなフィルム</title>
-<meta name="description" content="みんなで撮って、現像まで見られない共同撮影カメラ">
-<meta name="theme-color" content="#171512">
+<title>memory | film camera</title>
+<meta name="description" content="みんなで撮って、あとで見る。使い捨てカメラのような共同撮影フィルム">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="みんなフィルム">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="memory.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
-:root{--cream:#f6efe3;--paper:#fffaf0;--ink:#171512;--orange:#e86a2c;--orange2:#f49a4a;--muted:#8a7f6d;--line:#e4d8c3;--red:#d63c2f}
+:root{--ink:#111;--sub:#8e8e93;--line:#ececec;--fill:#f5f5f7;--serif:"Hiragino Mincho ProN","YuMincho","Yu Mincho",Georgia,serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--cream);color:var(--ink);font-size:15px}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#fff;color:var(--ink);font-size:15px}
 #app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
-.strip{height:22px;background:var(--ink);display:flex;gap:14px;align-items:center;padding:0 10px;overflow:hidden;flex:none}
-.strip i{width:16px;height:11px;border-radius:3px;background:var(--cream);opacity:.9;flex:none}
-header{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
-.logo{width:40px;height:40px;border-radius:12px;background:var(--ink);display:grid;place-items:center;flex:none}
-.logo span{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 18%,var(--orange) 20% 55%,var(--ink) 57%)}
-h1{font-size:21px;margin:0;letter-spacing:.02em}
-.ver{font-size:11px;color:var(--muted);font-weight:700}
+header{display:flex;align-items:center;gap:6px;padding:calc(14px + env(safe-area-inset-top)) 20px 6px}
+.logo{font-family:var(--serif);font-weight:700;font-size:30px;letter-spacing:.01em;line-height:1}
+.ver{font-size:10px;color:#c7c7cc;font-weight:600;margin-left:2px}
 .sp{flex:1}
-main{flex:1;padding:8px 16px 96px}
-.card{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 0 var(--line)}
-.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;background:var(--ink);color:var(--cream);text-align:center;text-decoration:none}
+.iconbtn{background:none;border:0;cursor:pointer;color:#aeaeb2;padding:6px;display:grid;place-items:center}
+.back{background:none;border:0;font-size:30px;line-height:1;cursor:pointer;padding:2px 8px 6px 0;color:var(--ink);font-weight:300}
+main{flex:1;padding:10px 20px 110px}
+h2{font-size:19px;margin:6px 0 4px;font-weight:700}
+.sec{font-size:13px;color:var(--sub);font-weight:600;margin:22px 0 12px}
+.sub{color:var(--sub);font-size:13px;line-height:1.6}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:16px;font-size:16px;font-weight:700;cursor:pointer;background:var(--ink);color:#fff;text-align:center;text-decoration:none}
 .btn:active{transform:scale(.98)}
-.btn.orange{background:var(--orange);color:#fff;box-shadow:0 3px 0 #b34d1c}
-.btn.ghost{background:var(--paper);color:var(--ink);border:1.5px solid var(--line);box-shadow:0 2px 0 var(--line)}
-.btn.small{padding:10px;font-size:14px}
-.btn:disabled{opacity:.45}
+.btn.ghost{background:var(--fill);color:var(--ink)}
+.btn.small{padding:11px;font-size:14px}
+.btn:disabled{opacity:.35}
 .row{display:flex;gap:10px}.row>*{flex:1}
-label.fl{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:16px 0 6px}
-input[type=text],input[type=number],input[type=datetime-local],select{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;background:#fff;color:var(--ink)}
+label.fl{display:block;font-size:12px;font-weight:600;color:var(--sub);margin:18px 0 8px}
+input[type=text],input[type=number],input[type=datetime-local]{width:100%;padding:14px 16px;border:0;border-radius:14px;font-size:16px;background:var(--fill);color:var(--ink);outline:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{padding:9px 13px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:14px;cursor:pointer}
-.chip.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
-.filmitem{display:flex;gap:12px;align-items:center;cursor:pointer}
-.filmthumb{width:54px;height:54px;border-radius:12px;background:var(--ink);display:grid;place-items:center;color:var(--cream);font-size:24px;flex:none;overflow:hidden}
-.filmthumb img{width:100%;height:100%;object-fit:cover}
-.ft{font-weight:800;font-size:16px}.fs{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5}
-.badge{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;background:#f3e3c8;color:#8a5a1d}
-.badge.dev{background:#dcefd8;color:#2e6b2e}.badge.soon{background:#fbe0d8;color:#a63a1d}
-.empty{text-align:center;color:var(--muted);padding:34px 10px;line-height:1.8}
-.bigcode{font-size:38px;font-weight:900;letter-spacing:.18em;text-align:center;margin:8px 0}
-#qr{display:grid;place-items:center;margin:10px 0}#qr img,#qr canvas{border-radius:12px;border:8px solid #fff}
-.count{font-size:30px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
-.member{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.chip{padding:9px 16px;border-radius:999px;border:0;background:var(--fill);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}
+.fcard{cursor:pointer;min-width:0}
+.cover{aspect-ratio:3/4;border-radius:16px;overflow:hidden;position:relative;background:linear-gradient(160deg,#d8d8dc,#aeaeb2);display:grid;place-items:center}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover img.blur{filter:blur(16px) saturate(1.2);transform:scale(1.35)}
+.cover .init{font-family:var(--serif);font-size:54px;color:rgba(255,255,255,.9);font-weight:700}
+.cover .lockic{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.45);color:#fff;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700}
+.ft{font-weight:700;font-size:15px;margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs{font-size:12px;color:var(--sub);margin-top:3px;display:flex;align-items:center;gap:4px}
+.empty{text-align:center;color:var(--sub);padding:40px 10px;line-height:1.9;font-size:14px}
+.empty .big{font-family:var(--serif);font-size:44px;color:var(--ink);font-weight:700}
+.bottombar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#fff 35%)}
+/* 作成フロー */
+.stephead{display:flex;align-items:center;padding:4px 0 8px}
+.dots{display:flex;gap:7px;justify-content:center;flex:1}
+.dots i{width:7px;height:7px;border-radius:50%;background:#d9d9de}
+.dots i.on{background:var(--ink)}
+.steptitle{text-align:center;margin:26px 0 6px}
+.steptitle .g{font-size:12px;color:var(--sub);font-weight:600}
+.steptitle .t{font-size:19px;font-weight:700;margin-top:5px}
+.optlist{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-radius:16px;background:var(--fill);border:0;font-size:16px;font-weight:600;cursor:pointer;color:var(--ink);text-align:left;width:100%}
+.opt.on{background:var(--ink);color:#fff}
+.opt .ck{opacity:0}.opt.on .ck{opacity:1}
+.samplewrap{margin:26px auto 0;max-width:330px}
+.sample{aspect-ratio:3/4;border-radius:22px;overflow:hidden;position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.scene{position:absolute;inset:0;background:linear-gradient(#7db8e8 0 46%,#cfe8f5 46% 58%,#f2dfae 58% 100%)}
+.scene .sun{position:absolute;top:12%;right:16%;width:54px;height:54px;border-radius:50%;background:#fff6d8;box-shadow:0 0 40px 18px rgba(255,240,190,.75)}
+.scene .sea{position:absolute;left:0;right:0;top:46%;height:12%;background:linear-gradient(#5ea4d6,#9fd0ec)}
+.scene .ppl{position:absolute;bottom:16%;left:0;right:0;text-align:center;font-size:44px;letter-spacing:8px}
+.fname{text-align:center;font-size:18px;font-weight:700;margin-top:18px}
+.fdots{display:flex;gap:7px;justify-content:center;margin-top:12px}
+.fdots i{width:7px;height:7px;border-radius:50%;background:#d9d9de}
+.fdots i.on{background:var(--ink)}
+/* 詳細リスト */
+.bigcover{aspect-ratio:16/9;border-radius:18px;overflow:hidden;position:relative;background:linear-gradient(160deg,#d8d8dc,#aeaeb2);display:grid;place-items:center;margin-bottom:8px}
+.bigcover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bigcover .init{font-family:var(--serif);font-size:64px;color:rgba(255,255,255,.9);font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.kv .k{color:var(--sub);flex:none}
+.kv .v{font-weight:600;text-align:right;word-break:break-all}
+.count{font-size:28px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0 2px}
+.member{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}
 .member:last-child{border:0}
-.avatar{width:34px;height:34px;border-radius:11px;background:var(--orange2);display:grid;place-items:center;font-weight:900;color:#fff;flex:none}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.grid .ph{aspect-ratio:1;border-radius:10px;overflow:hidden;background:#ddd;position:relative;cursor:pointer}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--ink);display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:14px}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--fill);color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:12px}
+.grid .ph{aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eee;position:relative;cursor:pointer}
 .grid .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .grid .ph.blur img{filter:blur(14px) saturate(1.2);transform:scale(1.3)}
-.grid .ph.locked{display:grid;place-items:center;background:var(--ink);color:var(--cream);font-size:22px}
-.grid .who{position:absolute;left:0;right:0;bottom:0;font-size:10px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));padding:10px 6px 4px}
-.lockbox{text-align:center;padding:28px 12px}
-.lockbox .ic{font-size:44px}
-.bottombar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--cream) 30%)}
-.back{background:none;border:0;font-size:22px;cursor:pointer;padding:4px 8px 4px 0;color:var(--ink)}
-h2{font-size:19px;margin:6px 0 4px}
-.sub{color:var(--muted);font-size:13px;line-height:1.6}
-#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--cream);padding:12px 18px;border-radius:13px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:88vw;text-align:center}
-#toast.show{opacity:1;transform:translateX(-50%)}
-.modal{position:fixed;inset:0;background:rgba(20,16,10,.55);display:none;place-items:end center;z-index:50}
+.grid .ph.locked{display:grid;place-items:center;background:#1c1c1e;color:#fff;font-size:20px}
+.grid .who{position:absolute;left:0;right:0;bottom:0;font-size:10px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));padding:10px 6px 4px}
+.lockbox{text-align:center;padding:30px 12px;color:var(--sub);line-height:1.8}
+.lockbox .ic{font-size:38px}
+/* シート */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:end center;z-index:50}
 .modal.open{display:grid}
-.sheet{background:var(--cream);width:min(480px,100%);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto}
+.sheet{background:#fff;width:min(480px,100%);border-radius:28px 28px 0 0;padding:14px 22px calc(22px + env(safe-area-inset-bottom));max-height:90dvh;overflow:auto;position:relative}
+.donepill{position:absolute;top:14px;right:16px;background:var(--fill);color:var(--ink);border:0;border-radius:999px;padding:8px 18px;font-weight:700;font-size:14px;cursor:pointer}
+.sheet .g{text-align:center;font-size:12px;color:var(--sub);font-weight:600;margin-top:14px}
+.sheet .ttl{text-align:center;font-size:19px;font-weight:700;margin-top:5px}
+#qr{display:grid;place-items:center;margin:20px 0 6px}
+#qr img{width:min(240px,64vw);height:auto}
+.bigcode{font-size:30px;font-weight:800;letter-spacing:.32em;text-align:center;margin:6px 0 2px;text-indent:.32em}
+.copyrow{display:flex;align-items:center;justify-content:center;gap:8px}
+.copybtn{background:var(--fill);border:0;border-radius:999px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.coinpill{display:flex;align-items:center;gap:5px;background:var(--fill);border:0;border-radius:999px;padding:7px 13px;font-weight:800;font-size:14px;cursor:pointer;color:var(--ink)}
+.walletbal{text-align:center;font-size:40px;font-weight:900;margin:8px 0 2px}
+.earnrow{display:flex;justify-content:space-between;gap:14px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.earnrow .v{font-weight:800;flex:none}
+.histrow{display:flex;justify-content:space-between;gap:14px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.histrow .d{color:var(--sub);font-size:11px;margin-top:2px}
+.histrow .amt{font-weight:800;flex:none}
+.hint{font-size:12px;color:var(--sub);line-height:1.6;margin-top:10px;text-align:center}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+/* カメラ */
 #camview{position:fixed;inset:0;background:#000;z-index:40;display:none;flex-direction:column}
 #camview.open{display:flex}
 #camwrap{flex:1;position:relative;overflow:hidden}
 #cam{width:100%;height:100%;object-fit:cover}
-.camtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;color:#fff;background:linear-gradient(rgba(0,0,0,.55),transparent);z-index:2}
-.cambtn{background:rgba(0,0,0,.45);color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:12px;padding:9px 12px;font-weight:800;cursor:pointer}
-.cambottom{padding:18px 20px calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;background:#000;color:#fff}
-#shutter{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:var(--orange);cursor:pointer;flex:none}
-#shutter:active{transform:scale(.93)}#shutter:disabled{opacity:.4}
+.camtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;gap:4px;padding:calc(12px + env(safe-area-inset-top)) 14px 26px;color:#fff;background:linear-gradient(rgba(0,0,0,.5),transparent);z-index:2}
+.camicon{background:none;border:0;color:#fff;cursor:pointer;padding:8px;display:grid;place-items:center;flex:none}
+.camtitle{flex:1;text-align:center;min-width:0;padding-top:4px}
+.camtitle .t{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.camtitle .r{font-size:11px;opacity:.85;margin-top:2px}
+.cambottom{padding:16px 24px calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;background:#000;color:#fff}
+#shutter{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:transparent;cursor:pointer;flex:none;padding:5px}
+#shutter i{display:block;width:100%;height:100%;border-radius:50%;background:#fff}
+#shutter:active i{transform:scale(.9)}
+#shutter:disabled{opacity:.35}
 #flashfx{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
-#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:55;display:none;flex-direction:column}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:55;display:none;flex-direction:column}
 #lightbox.open{display:flex}
 #lbimg{flex:1;object-fit:contain;width:100%;min-height:0}
-.lbbar{padding:14px 16px calc(14px + env(safe-area-inset-bottom));color:#fff;display:flex;gap:10px;align-items:center}
-#developfx{position:fixed;inset:0;background:#0d0b08;z-index:70;display:none;place-items:center;color:var(--cream);text-align:center}
+.lbbar{padding:14px 18px calc(14px + env(safe-area-inset-bottom));color:#fff;display:flex;gap:10px;align-items:center}
+.lbbtn{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer}
+#developfx{position:fixed;inset:0;background:#000;z-index:70;display:none;place-items:center;color:#fff;text-align:center}
 #developfx.open{display:grid}
-#developfx .tray{font-size:64px;animation:sway 1.2s ease-in-out infinite}
-@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-.spin{width:34px;height:34px;border:4px solid var(--line);border-top-color:var(--orange);border-radius:50%;animation:sp 0.8s linear infinite;margin:20px auto}
+#developfx .m{font-family:var(--serif);font-size:72px;font-weight:700;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite;margin:34px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
-.hint{font-size:12px;color:var(--muted);line-height:1.6;margin-top:8px}
 </style>
 </head>
 <body>
 <div id="app">
-  <div class="strip" id="stripTop"></div>
   <header>
-    <button class="back" id="backBtn" style="display:none">‹</button>
-    <div class="logo"><span></span></div>
-    <div><h1>みんなフィルム</h1><div class="ver">v1.0.0 ・ みんなで撮って、現像までお楽しみ</div></div>
+    <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
+    <div class="logo">memory.</div><div class="ver">v1.1.0</div>
     <div class="sp"></div>
-    <button class="chip" id="nameBtn">👤 名前</button>
+    <button class="coinpill" id="coinBtn" aria-label="コイン残高">🪙 <span id="coinBal">-</span></button>
+    <button class="iconbtn" id="gearBtn" aria-label="設定">
+      <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+    </button>
   </header>
   <main id="main"></main>
-  <div class="strip" id="stripBot"></div>
 </div>
 <div class="bottombar" id="bottombar" style="display:none"></div>
 
@@ -113,59 +164,68 @@ h2{font-size:19px;margin:6px 0 4px}
     <video id="cam" autoplay playsinline muted></video>
     <div id="flashfx"></div>
     <div class="camtop">
-      <button class="cambtn" id="camClose">✕ 閉じる</button>
-      <div class="sp"></div>
-      <span id="camFilter" style="font-weight:800;font-size:13px"></span>
-      <button class="cambtn" id="torchBtn" style="display:none">🔦</button>
-      <button class="cambtn" id="flipBtn">🔄 前後</button>
+      <button class="camicon" id="camClose" aria-label="戻る" style="font-size:30px;font-weight:300;line-height:1">‹</button>
+      <button class="camicon" id="torchBtn" aria-label="フラッシュ">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+      </button>
+      <div class="camtitle"><div class="t" id="camTitle"></div><div class="r" id="camRemain"></div></div>
+      <button class="camicon" id="camQr" aria-label="招待QR">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
+      </button>
+      <button class="camicon" id="flipBtn" aria-label="カメラ切替">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3.2A5 5 0 0 0 12 4a5 5 0 0 0-4.8 3H4l2.5 3L9 7"/><path d="M4 17h3.2A5 5 0 0 0 12 20a5 5 0 0 0 4.8-3H20l-2.5-3L15 17"/></svg>
+      </button>
     </div>
   </div>
   <div class="cambottom">
-    <label class="cambtn" style="cursor:pointer">🖼 写真から<input type="file" id="filePick" accept="image/*" hidden></label>
-    <button id="shutter" aria-label="シャッター"></button>
-    <div style="min-width:76px;text-align:center"><div id="shotsLeft" style="font-size:20px;font-weight:900"></div><div style="font-size:11px;opacity:.8">残り枚数</div></div>
+    <label class="lbbtn" style="cursor:pointer;font-size:13px">写真から<input type="file" id="filePick" accept="image/*" hidden></label>
+    <button id="shutter" aria-label="シャッター"><i></i></button>
+    <div style="min-width:74px;text-align:center"><div id="shotsLeft" style="font-size:20px;font-weight:800"></div><div style="font-size:11px;opacity:.75">残り枚数</div></div>
   </div>
 </div>
 
 <div id="lightbox">
   <img id="lbimg" alt="">
   <div class="lbbar">
-    <div style="flex:1"><div id="lbwho" style="font-weight:800"></div><div id="lbwhen" style="font-size:12px;opacity:.75"></div></div>
-    <button class="cambtn" id="lbSave">⬇ 保存</button>
-    <button class="cambtn" id="lbClose">✕</button>
+    <div style="flex:1"><div id="lbwho" style="font-weight:700"></div><div id="lbwhen" style="font-size:12px;opacity:.75"></div></div>
+    <button class="lbbtn" id="lbSave">保存</button>
+    <button class="lbbtn" id="lbClose">✕</button>
   </div>
 </div>
 
-<div id="developfx"><div><div class="tray">🎞️</div><h2>現像中…</h2><p class="sub" style="color:#cbbfa5">みんなの写真が浮かび上がってくるよ</p></div></div>
+<div id="developfx"><div><div class="m">m.</div><h2 style="color:#fff">現像中…</h2><p class="sub">みんなの写真が浮かび上がってくるよ</p></div></div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>
 
 <script>
 "use strict";
 const API = "https://minna-film-api.eternity-73a2e8d5.workers.dev";
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const FILTERS = {
-  standard:{label:"標準", css:"none"},
-  retro:{label:"レトロ", css:"sepia(.45) saturate(1.25) contrast(1.08) brightness(1.03)"},
-  mono:{label:"モノクロ", css:"grayscale(1) contrast(1.15)"},
-  warm:{label:"ウォーム", css:"sepia(.3) saturate(1.35) hue-rotate(-8deg) brightness(1.05)"},
-  cool:{label:"クール", css:"saturate(1.1) hue-rotate(12deg) brightness(1.02) contrast(1.05)"},
-  fade:{label:"フェード", css:"saturate(.65) contrast(.85) brightness(1.12)"},
+  standard:{label:"ColorPlus 200", css:"none"},
+  retro:{label:"Portra 400", css:"sepia(.45) saturate(1.25) contrast(1.08) brightness(1.03)"},
+  warm:{label:"Gold 200", css:"sepia(.3) saturate(1.35) hue-rotate(-8deg) brightness(1.05)"},
+  mono:{label:"Tri-X 400", css:"grayscale(1) contrast(1.15)"},
+  cool:{label:"Ektar 100", css:"saturate(1.1) hue-rotate(12deg) brightness(1.02) contrast(1.05)"},
+  fade:{label:"Pro 400H", css:"saturate(.65) contrast(.85) brightness(1.12)"},
 };
-const GALLERY = {lock:"🔒 ロック（見えない）", blur:"🌫 ぼかし", none:"👀 制限なし"};
+const FILTER_ORDER = ["retro","warm","standard","cool","fade","mono"];
+const GALLERY = {lock:"ロック", blur:"ぼかし", none:"制限なし"};
 const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-for(const id of ["#stripTop","#stripBot"]) $(id).innerHTML = "<i></i>".repeat(24);
+const CLOCK = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
 
 let deviceId = localStorage.getItem("mf_device");
 if(!deviceId){ deviceId = crypto.randomUUID(); localStorage.setItem("mf_device", deviceId); }
 let myName = localStorage.getItem("mf_name") || "";
 let myCodes = JSON.parse(localStorage.getItem("mf_codes") || "[]");
-let view = {name:"home"};       // home | create | film
-let film = null;                // 現在開いているフィルム
-let createDraft = {filter:"retro", gallery:"lock", preset:"1d"};
+let view = {name:"home"};
+let film = null;
+let draft = {title:"", people:10, shots:10, filter:"retro", gallery:"lock", preset:"7d", custom:""};
+let createStep = 0;
 let stream = null, facing = "environment", torchOn = false;
 let countdownTimer = null, lbPhoto = null;
+let wallet = null;
 
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2600); }
 function saveCodes(){ localStorage.setItem("mf_codes", JSON.stringify(myCodes)); }
@@ -177,7 +237,16 @@ async function api(path, opts={}){
   if(!r.ok || data.ok===false) throw new Error(data.error || ("エラー "+r.status));
   return data;
 }
-const fmtDate = ts => new Date(ts).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+const pad = n => String(n).padStart(2,"0");
+const fmtDT = ts => { const d=new Date(ts); return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())}, ${d.getHours()}:${pad(d.getMinutes())}`; };
+function remainShort(ts){
+  let s = Math.max(0, Math.floor((ts-Date.now())/1000));
+  const d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60), sec=s%60;
+  if(d>0) return `残り ${d}d ${h}h`;
+  if(h>0) return `残り ${h}h ${m}m`;
+  if(m>0) return `残り ${m}m ${sec}s`;
+  return `残り ${sec}s`;
+}
 function remainText(ts){
   let s = Math.max(0, Math.floor((ts-Date.now())/1000));
   const d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60), sec=s%60;
@@ -187,141 +256,309 @@ function remainText(ts){
   return `あと ${sec}秒`;
 }
 function setBottom(html){ const b=$("#bottombar"); if(html){b.innerHTML=html;b.style.display="block";} else b.style.display="none"; }
-
-/* ---------- 名前 ---------- */
-function askName(then){
-  openSheet(`<h2>あなたの名前</h2><p class="sub">写真に「だれが撮ったか」として表示されるよ</p>
-    <label class="fl">名前</label><input type="text" id="nameIn" maxlength="20" placeholder="例：りょうや" value="${esc(myName)}">
-    <div style="height:16px"></div><button class="btn orange" id="nameSave">保存</button>`);
-  $("#nameSave").onclick = ()=>{
-    const v = $("#nameIn").value.trim(); if(!v) return toast("名前を入れてね");
-    myName = v; localStorage.setItem("mf_name", v); closeSheet(); toast("名前を保存したよ");
-    if(then) then();
-  };
+const GRADS = ["linear-gradient(160deg,#b8c9d9,#7d94a8)","linear-gradient(160deg,#e5d3b8,#c2a878)","linear-gradient(160deg,#c9d6c5,#8aa384)","linear-gradient(160deg,#dcc7c7,#b08d8d)","linear-gradient(160deg,#c7cbe0,#8d94b8)","linear-gradient(160deg,#e8e0cc,#bfae8a)"];
+function coverInner(f){
+  const p = f.photos && f.photos[0];
+  if(p && p.url) return `<img src="${API}${p.url}" alt="">`;
+  if(p && p.thumb) return `<img class="blur" src="${p.thumb}" alt="">`;
+  let h=0; for(const c of f.code) h=(h*31+c.charCodeAt(0))%997;
+  return `<div style="position:absolute;inset:0;background:${GRADS[h%GRADS.length]}"></div><div class="init">${esc((f.title||"m").trim()[0]||"m")}</div>`;
 }
-$("#nameBtn").onclick = ()=>askName();
-function ensureName(then){ if(myName) then(); else askName(then); }
 
-/* ---------- モーダル ---------- */
+/* ---------- 設定・名前 ---------- */
 function openSheet(html){ $("#sheet").innerHTML=html; $("#modal").classList.add("open"); }
 function closeSheet(){ $("#modal").classList.remove("open"); }
 $("#modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeSheet(); });
+function askName(then){
+  openSheet(`<button class="donepill" id="sheetDone">完了</button>
+    <div class="g">あなたの名前</div><div class="ttl">写真に表示される名前</div>
+    <label class="fl">名前</label><input type="text" id="nameIn" maxlength="20" placeholder="例：りょうや" value="${esc(myName)}">
+    <div style="height:18px"></div><button class="btn" id="nameSave">保存</button>`);
+  $("#sheetDone").onclick=closeSheet;
+  $("#nameSave").onclick=()=>{
+    const v=$("#nameIn").value.trim(); if(!v) return toast("名前を入れてね");
+    myName=v; localStorage.setItem("mf_name",v); closeSheet(); toast("名前を保存したよ");
+    if(then) then();
+  };
+}
+$("#gearBtn").onclick=()=>{
+  openSheet(`<button class="donepill" id="sheetDone">完了</button>
+    <div class="g">設定</div><div class="ttl">memory.</div>
+    <div style="margin-top:18px">
+      <div class="kv"><span class="k">名前</span><span class="v">${esc(myName||"未設定")}</span></div>
+      <div class="kv"><span class="k">バージョン</span><span class="v">v${VERSION}</span></div>
+      <div class="kv"><span class="k">コイン残高</span><span class="v">🪙 ${wallet?wallet.balance.toLocaleString():"-"}</span></div>
+    </div>
+    <div style="height:18px"></div><button class="btn ghost" id="nameEdit">名前を変更</button>`);
+  $("#sheetDone").onclick=closeSheet;
+  $("#nameEdit").onclick=()=>askName();
+};
+function ensureName(then){ if(myName) then(); else askName(then); }
+
+/* ---------- コイン ---------- */
+const PRICE_TIERS=[200,500,1000,5900,6400,6500,6600,6700,6800,6900,7100,7300,7500];
+function filmCostJS(people,shots,developAt){
+  const days=Math.max(0,(developAt-Date.now())/86400000);
+  const w=Math.min(1,Math.max(0,0.4*((people-2)/98)+0.3*((shots-1)/99)+0.3*(Math.log10(days+1)/Math.log10(366))));
+  return PRICE_TIERS[Math.round(Math.pow(w,1.5)*(PRICE_TIERS.length-1))];
+}
+function updateCoinPill(){ $("#coinBal").textContent=wallet?wallet.balance.toLocaleString():"-"; }
+async function loadWallet(){
+  try{ const r=await api(`/api/wallet?d=${deviceId}`); wallet=r.wallet; updateCoinPill(); }
+  catch(e){}
+  return wallet;
+}
+function setWallet(w){ if(w){ wallet=w; updateCoinPill(); } }
+function walletSheet(){
+  const hist=wallet&&wallet.history.length?wallet.history.map(h=>`
+    <div class="histrow"><div><div>${esc(h.reason)}</div><div class="d">${new Date(h.ts).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</div></div>
+    <div class="amt">${h.delta>0?"+":""}${h.delta.toLocaleString()}</div></div>`).join("")
+    :`<div class="empty">まだ履歴がないよ</div>`;
+  openSheet(`<button class="donepill" id="sheetDone">完了</button>
+    <div class="g">コイン残高</div>
+    <div class="walletbal">🪙 ${wallet?wallet.balance.toLocaleString():"-"}</div>
+    <p class="hint">フィルムを作るのにコインがかかるよ。<br>現金では買えない。毎日ログインして貯めよう。</p>
+    <div class="sec">コインの貯め方</div>
+    <div>
+      <div class="earnrow"><span>初回ボーナス</span><span class="v">+200</span></div>
+      <div class="earnrow"><span>毎日のログイン（連続で+1ずつ、最大+30）</span><span class="v">+20〜30</span></div>
+      <div class="earnrow"><span>撮影1枚（1日最大+20）</span><span class="v">+2</span></div>
+      <div class="earnrow"><span>友達が自分のフィルムに参加（1日最大+50）</span><span class="v">+10</span></div>
+      <div class="earnrow"><span>フィルム現像完了（作成者・1日最大+60）</span><span class="v">+30</span></div>
+    </div>
+    <div class="sec">履歴</div>
+    <div>${hist}</div>`);
+  $("#sheetDone").onclick=closeSheet;
+}
+$("#coinBtn").onclick=async()=>{ if(!wallet) await loadWallet(); walletSheet(); };
 
 /* ---------- ホーム ---------- */
 async function renderHome(){
   view={name:"home"}; film=null; clearInterval(countdownTimer);
   $("#backBtn").style.display="none";
   setBottom(`<div class="row"><button class="btn ghost" id="joinBtn">コードで参加</button>
-             <button class="btn orange" id="createBtn">🎞 フィルムを作る</button></div>`);
-  $("#createBtn").onclick = ()=>ensureName(renderCreate);
-  $("#joinBtn").onclick = ()=>ensureName(()=>joinSheet(""));
+             <button class="btn" id="createBtn">フィルムを作る</button></div>`);
+  $("#createBtn").onclick=()=>ensureName(()=>{ createStep=0; renderCreate(); });
+  $("#joinBtn").onclick=()=>ensureName(()=>joinSheet(""));
+  loadWallet();
   const main=$("#main");
-  main.innerHTML = `<h2>参加中のフィルム</h2><p class="sub">撮影中は写真が見えない。現像の時間になったら、みんなの写真が一斉に公開されるよ。</p><div id="list"><div class="spin"></div></div>`;
+  main.innerHTML=`<div id="list"><div class="spin"></div></div>`;
   if(!myCodes.length){
-    $("#list").innerHTML = `<div class="card empty">まだフィルムがないよ🎞<br>下のボタンから作るか、<br>友達のコードで参加してね</div>`;
+    $("#list").innerHTML=`<div class="empty"><div class="big">memory.</div>
+      みんなで撮って、あとで見る。<br>フィルムを作るか、友達のコードで参加してね</div>`;
     return;
   }
-  const results = await Promise.allSettled(myCodes.map(c=>api(`/api/films/${c}?d=${deviceId}`)));
-  const films = results.filter(r=>r.status==="fulfilled").map(r=>r.value);
-  // 見つからなかったコードは掃除（通信エラー時は残すため fulfilled/404 のみ判定が難しいので保持）
+  const results=await Promise.allSettled(myCodes.map(c=>api(`/api/films/${c}?d=${deviceId}`)));
+  const films=results.filter(r=>r.status==="fulfilled").map(r=>r.value);
   if(view.name!=="home") return;
-  $("#list").innerHTML = films.length ? films.map(f=>`
-    <div class="card filmitem" data-code="${f.code}">
-      <div class="filmthumb">${f.developed && f.photos[0] && f.photos[0].url ? `<img src="${API}${f.photos[0].url}" alt="">` : "🎞"}</div>
-      <div style="flex:1;min-width:0"><div class="ft">${esc(f.title)}</div>
-      <div class="fs">👥 ${f.participants.length}/${f.maxPeople}人 ・ 📸 ${f.photoCount}枚 ・ ${FILTERS[f.filter].label}</div>
-      <div class="fs">${f.developed ? "✨ 現像済み" : "⏳ 現像まで "+remainText(f.developAt)+"（"+fmtDate(f.developAt)+"）"}</div></div>
-      <span class="badge ${f.developed?"dev":""}">${f.developed?"現像済み":"撮影中"}</span>
-    </div>`).join("")
-    : `<div class="card empty">フィルムを読み込めなかった…<br>通信を確認して開き直してね</div>`;
-  document.querySelectorAll(".filmitem").forEach(el=>el.onclick=()=>openFilm(el.dataset.code));
+  if(!films.length){
+    $("#list").innerHTML=`<div class="empty">フィルムを読み込めなかった…<br>通信を確認して開き直してね</div>`;
+    return;
+  }
+  const shooting=films.filter(f=>!f.developed), album=films.filter(f=>f.developed);
+  const card=f=>`
+    <div class="fcard" data-code="${f.code}">
+      <div class="cover">${coverInner(f)}${f.developed?"":`<span class="lockic">撮影中</span>`}</div>
+      <div class="ft">${esc(f.title)}</div>
+      <div class="fs">${f.developed?`${f.photoCount}枚 ・ ${FILTERS[f.filter].label}`:`${CLOCK} ${remainShort(f.developAt)}`}</div>
+    </div>`;
+  $("#list").innerHTML=
+    (shooting.length?`<div class="sec">撮影中</div><div class="cards">${shooting.map(card).join("")}</div>`:"")+
+    (album.length?`<div class="sec">アルバム</div><div class="cards">${album.map(card).join("")}</div>`:"");
+  document.querySelectorAll(".fcard").forEach(el=>el.onclick=()=>openFilm(el.dataset.code));
 }
 
-/* ---------- 作成 ---------- */
+/* ---------- フィルム作成（ステップ形式） ---------- */
+const PERIODS=[["1h","1時間"],["1d","1日間"],["7d","7日間"],["30d","30日間"],["90d","90日間"],["180d","180日間"],["365d","365日間"],["custom","日時を指定"]];
+const PERIOD_MS={"1h":36e5,"1d":864e5,"7d":6048e5,"30d":2592e6,"90d":7776e6,"180d":15552e6,"365d":31536e6};
+function draftDevelopAt(){
+  if(draft.preset==="custom") return draft.custom ? new Date(draft.custom).getTime() : null;
+  return Date.now()+PERIOD_MS[draft.preset];
+}
 function renderCreate(){
-  view={name:"create"}; $("#backBtn").style.display="block"; setBottom("");
-  const presets=[["1h","1時間後"],["6h","6時間後"],["1d","明日"],["3d","3日後"],["7d","1週間後"],["custom","日時を指定"]];
-  $("#main").innerHTML = `<h2>フィルムを作る</h2><p class="sub">使い捨てカメラみたいに、みんなで撮って現像まで見られないフィルムだよ。</p>
-  <div class="card">
-    <label class="fl" style="margin-top:0">タイトル</label>
-    <input type="text" id="cTitle" maxlength="40" placeholder="例：修学旅行フィルム">
-    <div class="row">
-      <div><label class="fl">参加できる人数（2〜100）</label><input type="number" id="cPeople" min="2" max="100" value="10"></div>
-      <div><label class="fl">1人あたりの枚数</label><input type="number" id="cShots" min="1" max="100" value="10"></div>
-    </div>
-    <label class="fl">現像までの期間</label>
-    <div class="chips" id="cPreset">${presets.map(([v,l])=>`<button class="chip ${createDraft.preset===v?"on":""}" data-v="${v}">${l}</button>`).join("")}</div>
-    <div id="cCustom" style="display:${createDraft.preset==="custom"?"block":"none"}">
-      <label class="fl">現像する日時</label><input type="datetime-local" id="cWhen">
-    </div>
-    <label class="fl">フィルター（全員共通）</label>
-    <div class="chips" id="cFilter">${Object.entries(FILTERS).map(([v,f])=>`<button class="chip ${createDraft.filter===v?"on":""}" data-v="${v}">${f.label}</button>`).join("")}</div>
-    <label class="fl">撮影中のギャラリー</label>
-    <div class="chips" id="cGallery">${Object.entries(GALLERY).map(([v,l])=>`<button class="chip ${createDraft.gallery===v?"on":""}" data-v="${v}">${l}</button>`).join("")}</div>
-    <p class="hint">🔒 ロック＝現像まで一切見えない（おすすめ）／🌫 ぼかし＝ぼんやりだけ見える／👀 制限なし＝すぐ見える</p>
-    <div style="height:18px"></div>
-    <button class="btn orange" id="cMake">フィルムを作る 🎞</button>
-  </div>`;
-  const chipWire=(id,key,after)=>{ $(id).querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
-    createDraft[key]=ch.dataset.v;
-    $(id).querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===ch));
-    if(after) after();
-  });};
-  chipWire("#cPreset","preset",()=>{ $("#cCustom").style.display = createDraft.preset==="custom"?"block":"none"; });
-  chipWire("#cFilter","filter"); chipWire("#cGallery","gallery");
-  $("#cMake").onclick = async ()=>{
-    const title=$("#cTitle").value.trim(); if(!title) return toast("タイトルを入れてね");
-    let developAt;
-    const now=Date.now();
-    if(createDraft.preset==="custom"){
-      const v=$("#cWhen").value; if(!v) return toast("現像する日時を選んでね");
-      developAt=new Date(v).getTime();
-      if(developAt<now+60000) return toast("現像日時は1分以上先にしてね");
-    } else developAt = now + {"1h":36e5,"6h":216e5,"1d":864e5,"3d":2592e5,"7d":6048e5}[createDraft.preset];
-    const btn=$("#cMake"); btn.disabled=true; btn.textContent="作成中…";
+  view={name:"create"}; $("#backBtn").style.display="none"; clearInterval(countdownTimer);
+  const steps=5;
+  const head=`<div class="stephead">
+      <button class="back" id="stepBack" aria-label="戻る">‹</button>
+      <div class="dots">${Array.from({length:steps},(_,i)=>`<i class="${i<=createStep?"on":""}"></i>`).join("")}</div>
+      <button class="iconbtn" id="stepClose" aria-label="閉じる" style="color:var(--ink);font-size:19px">✕</button>
+    </div>`;
+  let body="", bottom="";
+  if(createStep===0){
+    body=`<div class="steptitle"><div class="g">フィルム名</div><div class="t">思い出に名前をつけよう</div></div>
+      <div style="margin-top:26px"><input type="text" id="cTitle" maxlength="40" placeholder="Our Korea Trip ✈" value="${esc(draft.title)}" style="font-size:17px;text-align:center"></div>`;
+    bottom=`<button class="btn" id="stepNext">次へ</button>`;
+  } else if(createStep===1){
+    body=`<div class="steptitle"><div class="g">撮影期間</div><div class="t">いつ現像する？</div></div>
+      <div class="optlist">${PERIODS.map(([v,l])=>`<button class="opt ${draft.preset===v?"on":""}" data-v="${v}"><span>${l}</span><span class="ck">✓</span></button>`).join("")}</div>
+      <div id="cCustom" style="display:${draft.preset==="custom"?"block":"none"};margin-top:14px">
+        <label class="fl">現像する日時</label><input type="datetime-local" id="cWhen" value="${esc(draft.custom)}"></div>`;
+    bottom=`<button class="btn" id="stepNext">次へ</button>`;
+  } else if(createStep===2){
+    const numChips=(vals,cur)=>vals.map(v=>`<button class="chip ${cur===v?"on":""}" data-v="${v}">${v}</button>`).join("");
+    body=`<div class="steptitle"><div class="g">参加人数・枚数</div><div class="t">みんなで何枚撮る？</div></div>
+      <label class="fl">参加人数（2〜100人）</label>
+      <div class="chips" id="cPeopleChips">${numChips([2,5,10,20,50,100],draft.people)}</div>
+      <div style="height:10px"></div><input type="number" id="cPeople" min="2" max="100" value="${draft.people}">
+      <label class="fl">枚数 / 人（1〜100枚）</label>
+      <div class="chips" id="cShotsChips">${numChips([5,10,20,36],draft.shots)}</div>
+      <div style="height:10px"></div><input type="number" id="cShots" min="1" max="100" value="${draft.shots}">
+      <label class="fl">撮影中のギャラリー</label>
+      <div class="chips" id="cGallery">${Object.entries(GALLERY).map(([v,l])=>`<button class="chip ${draft.gallery===v?"on":""}" data-v="${v}">${l}</button>`).join("")}</div>
+      <p class="hint" style="text-align:left">ロック＝現像まで一切見えない／ぼかし＝ぼんやりだけ見える／制限なし＝すぐ見える</p>`;
+    bottom=`<button class="btn" id="stepNext">次へ</button>`;
+  } else if(createStep===3){
+    const idx=FILTER_ORDER.indexOf(draft.filter);
+    body=`<div class="steptitle"><div class="g">フィルターを選択</div><div class="t">スワイプで選択</div></div>
+      <div class="samplewrap">
+        <div class="sample" id="sample">
+          <div class="scene" id="scene" style="filter:${FILTERS[draft.filter].css}">
+            <div class="sun"></div><div class="sea"></div><div class="ppl">🧍🧍‍♀️🧍‍♂️🧍</div>
+          </div>
+        </div>
+        <div class="fname" id="fname">${FILTERS[draft.filter].label}</div>
+        <div class="fdots" id="fdots">${FILTER_ORDER.map((_,i)=>`<i class="${i===idx?"on":""}"></i>`).join("")}</div>
+      </div>`;
+    bottom=`<button class="btn" id="stepNext">このフィルターにする</button>`;
+  } else {
+    const dev=draftDevelopAt();
+    const cost=dev?filmCostJS(draft.people,draft.shots,dev):0;
+    if(!wallet) loadWallet().then(()=>{ if(view.name==="create"&&createStep===4) renderCreate(); });
+    body=`<div class="bigcover"><div style="position:absolute;inset:0;background:${GRADS[0]}"></div><div class="init">${esc((draft.title||"m").trim()[0]||"m")}</div></div>
+      <div style="margin-top:10px">
+        <div class="kv"><span class="k">フィルム名</span><span class="v">${esc(draft.title)}</span></div>
+        <div class="kv"><span class="k">撮影期間</span><span class="v">${fmtDT(Date.now())} → ${dev?fmtDT(dev):"未設定"}</span></div>
+        <div class="kv"><span class="k">フィルター</span><span class="v">${FILTERS[draft.filter].label}</span></div>
+        <div class="kv"><span class="k">参加人数</span><span class="v">${draft.people}人</span></div>
+        <div class="kv"><span class="k">枚数 / 人</span><span class="v">${draft.shots}枚</span></div>
+        <div class="kv"><span class="k">ギャラリー</span><span class="v">${GALLERY[draft.gallery]}</span></div>
+        <div class="kv"><span class="k">必要コイン</span><span class="v">🪙 ${cost.toLocaleString()}</span></div>
+        <div class="kv"><span class="k">コイン残高</span><span class="v">🪙 ${wallet?wallet.balance.toLocaleString():"…"}</span></div>
+      </div>
+      ${wallet&&wallet.balance<cost?`<p class="hint" style="color:#c0392b;font-weight:700">コインがあと ${(cost-wallet.balance).toLocaleString()} 足りないよ。毎日ログインして貯めよう。</p>`:""}`;
+    bottom=(wallet&&wallet.balance<cost)
+      ? `<button class="btn" id="earnBtn">コインの貯め方を見る</button>`
+      : `<button class="btn" id="cMake">🪙 ${cost.toLocaleString()} でフィルムを作成</button>`;
+  }
+  $("#main").innerHTML=head+body;
+  setBottom(bottom);
+  $("#stepClose").onclick=()=>renderHome();
+  $("#stepBack").onclick=()=>{ if(createStep===0) renderHome(); else { createStep--; renderCreate(); } };
+  const next=$("#stepNext");
+  if(next) next.onclick=()=>{
+    if(createStep===0){
+      draft.title=$("#cTitle").value.trim();
+      if(!draft.title) return toast("フィルム名を入れてね");
+    }
+    if(createStep===1){
+      if(draft.preset==="custom"){
+        draft.custom=$("#cWhen").value;
+        if(!draft.custom) return toast("現像する日時を選んでね");
+        if(new Date(draft.custom).getTime()<Date.now()+60000) return toast("現像日時は1分以上先にしてね");
+      }
+    }
+    if(createStep===2){
+      draft.people=Math.min(100,Math.max(2,Number($("#cPeople").value)||10));
+      draft.shots=Math.min(100,Math.max(1,Number($("#cShots").value)||10));
+    }
+    createStep++; renderCreate();
+  };
+  if(createStep===1){
+    document.querySelectorAll(".opt").forEach(el=>el.onclick=()=>{
+      draft.preset=el.dataset.v;
+      document.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===el));
+      $("#cCustom").style.display=draft.preset==="custom"?"block":"none";
+    });
+  }
+  if(createStep===2){
+    const wire=(chipId,inputId)=>{ $(chipId).querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
+      $(inputId).value=ch.dataset.v;
+      $(chipId).querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===ch));
+    });};
+    wire("#cPeopleChips","#cPeople"); wire("#cShotsChips","#cShots");
+    $("#cGallery").querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
+      draft.gallery=ch.dataset.v;
+      $("#cGallery").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===ch));
+    });
+  }
+  if(createStep===3){
+    let startX=null;
+    const sample=$("#sample");
+    const move=dir=>{
+      let i=FILTER_ORDER.indexOf(draft.filter);
+      i=(i+dir+FILTER_ORDER.length)%FILTER_ORDER.length;
+      draft.filter=FILTER_ORDER[i];
+      $("#scene").style.filter=FILTERS[draft.filter].css;
+      $("#fname").textContent=FILTERS[draft.filter].label;
+      $("#fdots").querySelectorAll("i").forEach((d,j)=>d.classList.toggle("on",j===i));
+    };
+    sample.addEventListener("touchstart",e=>{ startX=e.touches[0].clientX; },{passive:true});
+    sample.addEventListener("touchend",e=>{
+      if(startX===null) return;
+      const dx=e.changedTouches[0].clientX-startX; startX=null;
+      if(Math.abs(dx)>36) move(dx<0?1:-1);
+    },{passive:true});
+    sample.addEventListener("click",e=>{
+      const r=sample.getBoundingClientRect();
+      move(e.clientX-r.left>r.width/2?1:-1);
+    });
+  }
+  const eb=$("#earnBtn"); if(eb) eb.onclick=()=>walletSheet();
+  const mk=$("#cMake");
+  if(mk) mk.onclick=async()=>{
+    mk.disabled=true; mk.textContent="作成中…";
     try{
-      const f=await api("/api/films",{method:"POST",body:{deviceId,name:myName,title,
-        maxPeople:Number($("#cPeople").value),shotsPerPerson:Number($("#cShots").value),
-        developAt,filter:createDraft.filter,gallery:createDraft.gallery}});
-      remember(f.code); film=f; renderFilm(); inviteSheet();
-    }catch(e){ toast(e.message); btn.disabled=false; btn.textContent="フィルムを作る 🎞"; }
+      const f=await api("/api/films",{method:"POST",body:{deviceId,name:myName,title:draft.title,
+        maxPeople:draft.people,shotsPerPerson:draft.shots,
+        developAt:draftDevelopAt(),filter:draft.filter,gallery:draft.gallery}});
+      remember(f.code); film=f; setWallet(f.wallet); renderFilm(); inviteSheet();
+      toast(`🪙 ${f.coinCost.toLocaleString()} コインでフィルムを作成したよ`);
+    }catch(e){ toast(e.message); mk.disabled=false; renderCreate(); loadWallet(); }
   };
 }
 
-/* ---------- 参加 ---------- */
+/* ---------- 参加・招待 ---------- */
 function joinSheet(prefill){
-  openSheet(`<h2>コードで参加</h2><p class="sub">友達からもらった6文字のコードを入れてね</p>
+  openSheet(`<button class="donepill" id="sheetDone">完了</button>
+    <div class="g">友達を招待</div><div class="ttl">コードで参加</div>
     <label class="fl">参加コード</label>
-    <input type="text" id="joinCode" maxlength="6" placeholder="ABC123" value="${esc(prefill)}"
-      style="text-transform:uppercase;letter-spacing:.2em;font-weight:900;text-align:center;font-size:22px">
-    <div style="height:16px"></div><button class="btn orange" id="joinGo">参加する</button>`);
+    <input type="text" id="joinCode" maxlength="8" placeholder="NLYKC68D" value="${esc(prefill)}"
+      style="text-transform:uppercase;letter-spacing:.28em;font-weight:800;text-align:center;font-size:21px">
+    <div style="height:18px"></div><button class="btn" id="joinGo">参加する</button>`);
+  $("#sheetDone").onclick=closeSheet;
   $("#joinGo").onclick=async()=>{
     const code=$("#joinCode").value.trim().toUpperCase();
-    if(code.length!==6) return toast("6文字のコードを入れてね");
+    if(code.length<6||code.length>8) return toast("参加コードを入れてね");
     try{
       const f=await api(`/api/films/${code}/join`,{method:"POST",body:{deviceId,name:myName}});
-      remember(code); closeSheet(); film=f; renderFilm(); toast("「"+f.title+"」に参加したよ🎞");
+      remember(code); closeSheet(); film=f; renderFilm(); toast("「"+f.title+"」に参加したよ");
     }catch(e){ toast(e.message); }
   };
 }
-
-/* ---------- 招待 ---------- */
 function inviteSheet(){
-  const link = location.origin + location.pathname + "?code=" + film.code;
-  openSheet(`<h2>友達を招待</h2><p class="sub">QRコードか参加コード、リンクのどれかで参加できるよ（アプリ不要）</p>
+  const link=location.origin+location.pathname+"?code="+film.code;
+  openSheet(`<button class="donepill" id="sheetDone">完了</button>
+    <div class="g">友達を招待</div><div class="ttl">${esc(film.title)}</div>
     <div id="qr"></div>
-    <div class="bigcode">${film.code}</div>
-    <div class="row"><button class="btn ghost" id="copyLink">🔗 リンクをコピー</button>
-    <button class="btn orange" id="shareLink">共有する</button></div>
-    <p class="hint" style="text-align:center">${esc(link)}</p>`);
+    <div class="g" style="margin-top:8px">参加コード</div>
+    <div class="copyrow"><div class="bigcode">${film.code}</div>
+      <button class="copybtn" id="copyCode" aria-label="コードをコピー">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button></div>
+    <div style="height:16px"></div>
+    <div class="row"><button class="btn ghost" id="copyLink">リンクをコピー</button>
+    <button class="btn" id="shareLink">共有する</button></div>
+    <p class="hint">コードを共有すると、アプリなしで参加可能</p>`);
+  $("#sheetDone").onclick=closeSheet;
   try{
     const qr=qrcode(0,"M"); qr.addData(link); qr.make();
-    $("#qr").innerHTML=qr.createImgTag(5,8);
+    $("#qr").innerHTML=qr.createImgTag(6,4);
   }catch(e){ $("#qr").innerHTML=""; }
+  $("#copyCode").onclick=async()=>{ try{ await navigator.clipboard.writeText(film.code); toast("コードをコピーしたよ"); }catch(e){ toast(film.code); } };
   $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(link); toast("リンクをコピーしたよ"); }catch(e){ toast(link); } };
   $("#shareLink").onclick=async()=>{
-    const text=`「${film.title}」フィルムに参加してね🎞 コード: ${film.code}`;
-    if(navigator.share){ try{ await navigator.share({title:"みんなフィルム",text,url:link}); }catch(e){} }
+    const text=`「${film.title}」フィルムに参加してね 参加コード: ${film.code}`;
+    if(navigator.share){ try{ await navigator.share({title:"memory.",text,url:link}); }catch(e){} }
     else { try{ await navigator.clipboard.writeText(text+" "+link); toast("招待文をコピーしたよ"); }catch(e){ toast(link); } }
   };
 }
@@ -331,66 +568,72 @@ async function openFilm(code){
   view={name:"film",code}; $("#backBtn").style.display="block"; setBottom("");
   $("#main").innerHTML=`<div class="spin"></div>`;
   try{ film=await api(`/api/films/${code}?d=${deviceId}`); renderFilm(); }
-  catch(e){ $("#main").innerHTML=`<div class="card empty">${esc(e.message)}</div>`; }
+  catch(e){ $("#main").innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
 }
 function renderFilm(){
   if(!film) return;
   view={name:"film",code:film.code}; $("#backBtn").style.display="block";
-  const left = film.shotsPerPerson - film.myShots;
-  const canShoot = film.joined && !film.developed && left>0;
+  const left=film.shotsPerPerson-film.myShots;
+  const canShoot=film.joined && !film.developed && left>0;
   setBottom(film.developed
-    ? `<button class="btn orange" id="saveAll">⬇ 全部保存（${film.photoCount}枚）</button>`
-    : `<div class="row"><button class="btn ghost" id="inviteBtn">👥 招待</button>
-       <button class="btn orange" id="shootBtn" ${canShoot?"":"disabled"}>📸 撮る（残り${Math.max(0,left)}枚）</button></div>`);
+    ? `<button class="btn" id="saveAll">全部保存（${film.photoCount}枚）</button>`
+    : `<div class="row"><button class="btn ghost" id="inviteBtn">友達を招待</button>
+       <button class="btn" id="shootBtn" ${canShoot?"":"disabled"}>撮る（残り${Math.max(0,left)}枚）</button></div>`);
   const inv=$("#inviteBtn"); if(inv) inv.onclick=inviteSheet;
   const sh=$("#shootBtn"); if(sh) sh.onclick=()=>ensureName(openCamera);
   const sa=$("#saveAll"); if(sa) sa.onclick=saveAll;
 
   let galleryHtml="";
   if(film.developed || film.gallery==="none"){
-    galleryHtml = film.photos.length
+    galleryHtml=film.photos.length
       ? `<div class="grid">${film.photos.map((p,i)=>`<div class="ph" data-i="${i}"><img loading="lazy" src="${API}${p.url}" alt=""><div class="who">${esc(p.name)}</div></div>`).join("")}</div>`
       : `<div class="empty">まだ写真がないよ</div>`;
   } else if(film.gallery==="blur"){
-    galleryHtml = film.photos.length
-      ? `<p class="sub">🌫 現像まではぼんやりだけ。はっきり見えるのは現像後！</p>
+    galleryHtml=film.photos.length
+      ? `<p class="sub" style="margin-top:8px">現像まではぼんやりだけ。はっきり見えるのは現像後。</p>
          <div class="grid">${film.photos.map(p=>`<div class="ph blur">${p.thumb?`<img src="${p.thumb}" alt="">`:""}<div class="who">${esc(p.name)}</div></div>`).join("")}</div>`
       : `<div class="empty">まだ写真がないよ</div>`;
   } else {
-    galleryHtml = `<div class="lockbox"><div class="ic">🔒</div>
-      <p><b>${film.photoCount}枚</b> 撮影済み</p>
-      <p class="sub">写真は現像まで見られないよ。<br>どんな写真が集まってるかはお楽しみ🎞</p></div>`;
+    galleryHtml=`<div class="lockbox"><div class="ic">🔒</div>
+      <div><b style="color:var(--ink)">${film.photoCount}枚</b> 撮影済み</div>
+      写真は現像まで見られないよ。<br>どんな写真が集まってるかはお楽しみ。</div>`;
   }
 
   $("#main").innerHTML=`
-    <h2>${esc(film.title)}</h2>
-    <p class="sub">コード <b>${film.code}</b> ・ ${FILTERS[film.filter].label}フィルター ・ 1人${film.shotsPerPerson}枚まで ・ ${GALLERY[film.gallery]}</p>
-    <div class="card" style="text-align:center">
-      ${film.developed
-        ? `<div style="font-size:34px">✨</div><div class="count">現像済み！</div><p class="sub">みんなの写真が公開されたよ</p>`
-        : `<div class="sub">現像まで</div><div class="count" id="countdown">${remainText(film.developAt)}</div>
-           <p class="sub">${fmtDate(film.developAt)} に一斉公開</p>`}
-      ${film.isCreator && !film.developed ? `<div class="row" style="margin-top:12px">
-        <button class="btn ghost small" id="extendBtn">＋1日 延長</button>
-        <button class="btn small" id="developBtn" style="background:var(--orange);color:#fff">今すぐ現像</button></div>`:""}
-      ${!film.joined ? `<button class="btn orange" id="joinThis" style="margin-top:12px">このフィルムに参加する</button>`:""}
+    <div class="bigcover">${coverInner(film)}</div>
+    ${film.developed
+      ? `<div class="count">現像済み</div><p class="sub" style="text-align:center">みんなの写真が公開されたよ</p>`
+      : `<div class="count" id="countdown">${remainText(film.developAt)}</div>
+         <p class="sub" style="text-align:center">現像まで ・ ${fmtDT(film.developAt)} に一斉公開</p>`}
+    ${film.isCreator && !film.developed ? `<div class="row" style="margin:14px 0 4px">
+      <button class="btn ghost small" id="extendBtn">＋1日 延長</button>
+      <button class="btn small" id="developBtn">今すぐ現像</button></div>`:""}
+    ${!film.joined ? `<button class="btn" id="joinThis" style="margin:14px 0 4px">このフィルムに参加する</button>`:""}
+    <div style="margin-top:12px">
+      <div class="kv"><span class="k">フィルム名</span><span class="v">${esc(film.title)}</span></div>
+      <div class="kv"><span class="k">撮影期間</span><span class="v">${fmtDT(film.createdAt)} → ${fmtDT(film.developAt)}</span></div>
+      <div class="kv"><span class="k">フィルター</span><span class="v">${FILTERS[film.filter].label}</span></div>
+      <div class="kv"><span class="k">参加人数</span><span class="v">${film.participants.length} / ${film.maxPeople}人</span></div>
+      <div class="kv"><span class="k">枚数 / 人</span><span class="v">${film.shotsPerPerson}枚</span></div>
+      <div class="kv"><span class="k">ギャラリー</span><span class="v">${GALLERY[film.gallery]}</span></div>
+      <div class="kv"><span class="k">参加コード</span><span class="v" style="letter-spacing:.18em">${film.code}</span></div>
     </div>
-    <div class="card"><b>参加者 ${film.participants.length}/${film.maxPeople}人</b>
-      <div style="margin-top:6px">${film.participants.map(p=>`
-        <div class="member"><div class="avatar">${esc((p.name||"?")[0])}</div>
-        <div style="flex:1"><b>${esc(p.name)}</b>${p.isCreator?' <span class="badge">作成者</span>':""}</div>
-        <span class="sub">📸 ${p.shots}/${film.shotsPerPerson}枚</span></div>`).join("")}</div>
-    </div>
-    <div class="card"><b>${film.developed?"✨ 現像された写真":"ギャラリー"}（${film.photoCount}枚）</b>${galleryHtml}</div>`;
+    <div class="sec">参加者</div>
+    <div>${film.participants.map(p=>`
+      <div class="member"><div class="avatar">${esc((p.name||"?")[0])}</div>
+      <div style="flex:1"><b>${esc(p.name)}</b>${p.isCreator?' <span class="badge">作成者</span>':""}</div>
+      <span class="sub">${p.shots}/${film.shotsPerPerson}枚</span></div>`).join("")}</div>
+    <div class="sec">${film.developed?"現像された写真":"ギャラリー"}（${film.photoCount}枚）</div>
+    ${galleryHtml}`;
 
   document.querySelectorAll(".grid .ph[data-i]").forEach(el=>el.onclick=()=>openLightbox(film.photos[Number(el.dataset.i)]));
   const jt=$("#joinThis"); if(jt) jt.onclick=()=>ensureName(async()=>{
     try{ film=await api(`/api/films/${film.code}/join`,{method:"POST",body:{deviceId,name:myName}});
-      remember(film.code); renderFilm(); toast("参加したよ🎞"); }catch(e){ toast(e.message); }
+      remember(film.code); renderFilm(); toast("参加したよ"); }catch(e){ toast(e.message); }
   });
   const dv=$("#developBtn"); if(dv) dv.onclick=async()=>{
     if(!confirm("今すぐ現像する？ みんなの写真が一斉に公開されるよ")) return;
-    try{ film=await api(`/api/films/${film.code}/develop`,{method:"POST",body:{deviceId}}); developFx(); }
+    try{ film=await api(`/api/films/${film.code}/develop`,{method:"POST",body:{deviceId}}); setWallet(film.wallet); developFx(); }
     catch(e){ toast(e.message); }
   };
   const ex=$("#extendBtn"); if(ex) ex.onclick=async()=>{
@@ -413,23 +656,23 @@ function renderFilm(){
 }
 function developFx(){
   $("#developfx").classList.add("open");
-  setTimeout(()=>{ $("#developfx").classList.remove("open"); renderFilm(); toast("✨ 現像できた！"); },2200);
+  setTimeout(()=>{ $("#developfx").classList.remove("open"); renderFilm(); toast("現像できた！"); },2200);
 }
 
 /* ---------- ライトボックス・保存 ---------- */
 function openLightbox(p){
   lbPhoto=p;
   $("#lbimg").src=API+p.url;
-  $("#lbwho").textContent="📸 "+p.name;
+  $("#lbwho").textContent=p.name;
   $("#lbwhen").textContent=new Date(p.ts).toLocaleString("ja-JP");
   $("#lightbox").classList.add("open");
 }
 $("#lbClose").onclick=()=>$("#lightbox").classList.remove("open");
 async function savePhoto(p){
   const r=await fetch(API+p.url); const blob=await r.blob();
-  const file=new File([blob],`minna-film-${film.code}-${p.id}.jpg`,{type:"image/jpeg"});
+  const file=new File([blob],`memory-${film.code}-${p.id}.jpg`,{type:"image/jpeg"});
   if(navigator.canShare && navigator.canShare({files:[file]})){
-    await navigator.share({files:[file]}); // iPhone: 共有シートから「画像を保存」
+    await navigator.share({files:[file]});
   } else {
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=file.name; a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -443,7 +686,7 @@ async function saveAll(){
     const files=[];
     for(const p of film.photos){
       const r=await fetch(API+p.url); const blob=await r.blob();
-      files.push(new File([blob],`minna-film-${film.code}-${p.id}.jpg`,{type:"image/jpeg"}));
+      files.push(new File([blob],`memory-${film.code}-${p.id}.jpg`,{type:"image/jpeg"}));
     }
     if(navigator.canShare && navigator.canShare({files})){ await navigator.share({files}); return; }
     for(const f of files){
@@ -460,7 +703,8 @@ async function openCamera(){
   await startStream();
 }
 function updateCamUI(){
-  $("#camFilter").textContent="🎞 "+FILTERS[film.filter].label;
+  $("#camTitle").textContent=film.title;
+  $("#camRemain").textContent=remainShort(film.developAt)+" ・ "+FILTERS[film.filter].label;
   $("#cam").style.filter=FILTERS[film.filter].css;
   const left=film.shotsPerPerson-film.myShots;
   $("#shotsLeft").textContent=Math.max(0,left);
@@ -471,26 +715,26 @@ async function startStream(){
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1920}},audio:false});
     $("#cam").srcObject=stream;
-    const track=stream.getVideoTracks()[0];
-    const caps=track.getCapabilities ? track.getCapabilities() : {};
-    $("#torchBtn").style.display = caps.torch ? "block" : "none";
   }catch(e){
-    toast("カメラが使えない…「🖼 写真から」で選んでね");
-    $("#torchBtn").style.display="none";
+    toast("カメラが使えない…「写真から」で選んでね");
   }
 }
 function stopStream(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } torchOn=false; }
 $("#camClose").onclick=()=>{ stopStream(); $("#camview").classList.remove("open"); renderFilm(); };
-$("#flipBtn").onclick=async()=>{ facing = facing==="environment"?"user":"environment"; await startStream(); };
+$("#camQr").onclick=()=>{ stopStream(); $("#camview").classList.remove("open"); renderFilm(); inviteSheet(); };
+$("#flipBtn").onclick=async()=>{ facing=facing==="environment"?"user":"environment"; await startStream(); };
 $("#torchBtn").onclick=async()=>{
-  if(!stream) return;
+  if(!stream) return toast("カメラが使えないよ");
+  const track=stream.getVideoTracks()[0];
+  const caps=track.getCapabilities ? track.getCapabilities() : {};
+  if(!caps.torch) return toast("この端末ではフラッシュが使えないよ");
   torchOn=!torchOn;
-  try{ await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:torchOn}]}); }
+  try{ await track.applyConstraints({advanced:[{torch:torchOn}]}); }
   catch(e){ toast("フラッシュが使えなかった"); }
 };
 $("#shutter").onclick=async()=>{
   const v=$("#cam");
-  if(!stream || !v.videoWidth){ toast("カメラが使えない…「🖼 写真から」で選んでね"); return; }
+  if(!stream || !v.videoWidth){ toast("カメラが使えない…「写真から」で選んでね"); return; }
   const fx=$("#flashfx"); fx.style.transition="none"; fx.style.opacity="0.9";
   requestAnimationFrame(()=>{ fx.style.transition="opacity .35s"; fx.style.opacity="0"; });
   await processAndUpload(v, v.videoWidth, v.videoHeight);
@@ -514,17 +758,14 @@ async function processAndUpload(src, w, h){
     if(facing==="user" && src.tagName==="VIDEO"){ ctx.translate(cw,0); ctx.scale(-1,1); }
     ctx.drawImage(src,0,0,cw,ch);
     ctx.setTransform(1,0,0,1,0,0); ctx.filter="none";
-    // ビネット
     const g=ctx.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*0.45,cw/2,ch/2,Math.max(cw,ch)*0.75);
     g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(20,10,0,0.32)");
     ctx.fillStyle=g; ctx.fillRect(0,0,cw,ch);
-    // 粒子
     if(film.filter!=="standard"){
       const id=ctx.getImageData(0,0,cw,ch), d=id.data;
       for(let i=0;i<d.length;i+=4){ const n=(Math.random()-0.5)*22; d[i]+=n; d[i+1]+=n; d[i+2]+=n; }
       ctx.putImageData(id,0,0);
     }
-    // 日付スタンプ
     const now=new Date();
     const stamp=`'${String(now.getFullYear()).slice(2)} ${now.getMonth()+1} ${now.getDate()}`;
     ctx.font=`700 ${Math.max(20,Math.round(cw*0.035))}px monospace`;
@@ -532,16 +773,16 @@ async function processAndUpload(src, w, h){
     ctx.shadowColor="rgba(0,0,0,.5)"; ctx.shadowBlur=4;
     ctx.fillText(stamp,cw-18,ch-18);
     const dataUrl=c.toDataURL("image/jpeg",0.82);
-    // ぼかし表示用の極小サムネ
     const tc=document.createElement("canvas"); tc.width=48; tc.height=Math.max(1,Math.round(48*ch/cw));
     tc.getContext("2d").drawImage(c,0,0,tc.width,tc.height);
     const thumb=tc.toDataURL("image/jpeg",0.6);
     film=await api(`/api/films/${film.code}/photos`,{method:"POST",body:{deviceId,dataUrl,thumb}});
-    toast("📸 撮れた！写真は現像までお楽しみ");
+    setWallet(film.wallet);
+    toast("撮れた！写真は現像までお楽しみ（🪙+2）");
     updateCamUI();
-    if(film.myShots>=film.shotsPerPerson){ toast("上限まで撮ったよ🎞 現像を待とう"); }
+    if(film.myShots>=film.shotsPerPerson) toast("上限まで撮ったよ。現像を待とう");
   }catch(e){ toast(e.message||"アップロードできなかった"); }
-  $("#shutter").disabled = film.myShots>=film.shotsPerPerson;
+  $("#shutter").disabled=film.myShots>=film.shotsPerPerson;
 }
 
 /* ---------- 起動 ---------- */
@@ -549,7 +790,7 @@ $("#backBtn").onclick=()=>renderHome();
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 (async()=>{
   const code=new URLSearchParams(location.search).get("code");
-  if(code && /^[A-Za-z0-9]{6}$/.test(code)){
+  if(code && /^[A-Za-z0-9]{6,8}$/.test(code)){
     history.replaceState(null,"",location.pathname);
     await renderHome();
     ensureName(()=>joinSheet(code.toUpperCase()));
