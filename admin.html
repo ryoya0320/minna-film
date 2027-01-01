@@ -40,6 +40,8 @@ textarea{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px
 .sub2{color:var(--sub);font-size:11.5px;margin-top:2px;line-height:1.55;word-break:break-all}
 .badge{display:inline-block;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--fill);color:var(--sub)}
 .badge.acct{background:#111;color:#fff}
+.badge.reset{background:#ff3b30;color:#fff}
+.badge.open{background:#ff9500;color:#fff}
 .hint{font-size:11.5px;color:var(--sub);line-height:1.6;margin-top:8px;text-align:center}
 .empty{text-align:center;color:var(--sub);padding:24px 8px;font-size:13.5px}
 .spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite;margin:34px auto}
@@ -124,8 +126,9 @@ async function refresh(){
 function render(){
   $("#refreshBtn").style.display=""; $("#logoutBtn").style.display="";
   const d=data||{users:[],films:[],inquiries:[],omikuji:[]};
+  const openInq=d.inquiries.filter(q=>q.status!=="answered").length;
   const tabs=[["users",`ユーザー ${d.users.length}`],["films",`フィルム ${d.films.length}`],
-    ["inquiries",`問い合わせ ${d.inquiries.length}`],["omikuji","おみくじ"],["announce","お知らせ"]];
+    ["inquiries",`問い合わせ ${d.inquiries.length}${openInq?`（未返信${openInq}）`:""}`],["omikuji","おみくじ"],["announce","お知らせ"]];
   let body="";
   if(tab==="users"){
     const sel=d.users.find(u=>u.deviceId===selectedUser);
@@ -172,15 +175,32 @@ function render(){
         <button class="minibtn red" data-delete-film="${esc(f.code)}">削除</button>
       </div></div>`).join(""):'<div class="empty">フィルムがないよ</div>';
   } else if(tab==="inquiries"){
-    body=d.inquiries.length?d.inquiries.map((q,i)=>`<div class="row">
-      <span class="badge">${esc(q.category)}</span> <b>${esc(q.name||"名前なし")}</b>
+    body=d.inquiries.length?d.inquiries.map((q,i)=>{
+      const isReset=q.category==="パスワード再設定";
+      return `<div class="row">
+      <span class="badge ${isReset?"reset":""}">${esc(q.category)}</span>
+      ${q.status!=="answered"?'<span class="badge open">未返信</span>':""}
+      <b>${esc(q.senderName||q.name||"名前なし")}</b>
+      ${q.senderUserId?`<span class="badge acct">@${esc(q.senderUserId)}</span>`:'<span class="badge">ゲスト送信</span>'}
       <span class="sub2">${new Date(q.ts).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</span>
-      <div style="margin-top:6px;line-height:1.6">${esc(q.text)}</div>
-      ${(q.replies||[]).map(r=>`<div style="background:var(--fill);border-radius:12px;padding:9px 11px;margin-top:7px;line-height:1.6"><b>返信</b><br>${esc(r.text)}</div>`).join("")}
+      <div class="sub2">送信元端末 ${esc(String(q.deviceId||"").slice(0,13))}…${q.ipHash?` ・ IPハッシュ ${esc(q.ipHash)}`:""}</div>
+      ${isReset?`<div style="margin-top:7px;line-height:1.7;background:#fff8e6;border:1px solid #f0d48a;border-radius:12px;padding:10px 12px">
+        <b>パスワード再設定依頼</b><br>
+        依頼ID：${q.accountId?`@${esc(q.accountId)}`:"（IDも忘れた）"}
+        ${q.accountId?(q.targetExists
+          ?`<br>アカウント：あり${q.targetName?`（表示名 ${esc(q.targetName)}）`:""}<br>送信元端末：${q.targetSameDevice?"<b>アカウント登録端末と一致</b>":"登録端末と一致しない"}`
+          :"<br>アカウント：<b>そのIDは見つからない</b>"):""}
+        ${q.clue?`<br>本人確認の手がかり：<span style="white-space:pre-wrap">${esc(q.clue)}</span>`:""}
+        <br><span class="sub2">なりすまし防止のため、本人確認が取れない場合はリセットしないでね。</span>
+      </div>`:""}
+      <div style="margin-top:6px;line-height:1.6;white-space:pre-wrap">${esc(q.text)}</div>
+      ${(q.replies||[]).map(r=>`<div style="background:var(--fill);border-radius:12px;padding:9px 11px;margin-top:7px;line-height:1.6;white-space:pre-wrap"><b>返信</b><br>${esc(r.text)}</div>`).join("")}
+      ${isReset&&q.accountId&&q.targetExists?`<div style="height:9px"></div>
+      <button class="btn" data-reset-reply="${esc(q.id)}" data-acct="${esc(q.accountId)}">仮パスワードを発行して返信する</button>`:""}
       <textarea id="reply${i}" rows="2" maxlength="1000" placeholder="返信を書く" style="margin-top:9px"></textarea>
       <div style="height:8px"></div>
       <button class="minibtn dark" data-reply="${esc(q.id)}" data-i="${i}">返信する</button>
-    </div>`).join(""):'<div class="empty">問い合わせはないよ</div>';
+    </div>`;}).join(""):'<div class="empty">問い合わせはないよ</div>';
   } else if(tab==="omikuji"){
     body=`<p class="hint">景品コインと出やすさ（重み）を変更できます。重みが大きいほど出やすいです。</p>`
       +d.omikuji.map((c,i)=>`<div class="row">
@@ -245,6 +265,14 @@ function render(){
     if(!confirm("このフィルムを削除する？ 写真も消えるよ")) return;
     try{ await api("film-delete",{filmCode:el.dataset.deleteFilm}); toast("削除したよ"); await refresh(); }
     catch(e){ toast(e.message); }
+  }));
+  document.querySelectorAll("[data-reset-reply]").forEach(el=>el.onclick=()=>guard("resetrep:"+el.dataset.resetReply,el,async()=>{
+    if(!confirm(`@${el.dataset.acct} のパスワードをリセットして、仮パスワードをこの問い合わせへ返信する？ 今のログインは全部切れるよ。本人確認は取れてる？`)) return;
+    try{
+      const r=await api("inquiry-password-reset",{inquiryId:el.dataset.resetReply});
+      toast(`仮パスワードを発行して返信したよ（@${r.userId}）`);
+      await refresh();
+    }catch(e){ toast(e.message); }
   }));
   document.querySelectorAll("[data-reply]").forEach(el=>el.onclick=()=>guard("rep:"+el.dataset.reply,el,async()=>{
     const text=$("#reply"+el.dataset.i).value.trim();

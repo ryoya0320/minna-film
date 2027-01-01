@@ -459,7 +459,7 @@ async function handle(req, env) {
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return new Response(bytes, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=604800", ...CORS } });
       }
-      if (path === "/" || path === "/api/health") return json({ ok: true, app: "memory", version: "2.2.0" });
+      if (path === "/" || path === "/api/health") return json({ ok: true, app: "memory", version: "2.2.4" });
 
       if (path === "/api/wallet" && req.method === "GET") {
         const deviceId = url.searchParams.get("d") || "";
@@ -559,31 +559,52 @@ async function handle(req, env) {
         mine.sort((a, b2) => b2.ts - a.ts);
         return json({ ok: true, inquiries: mine.slice(0, 50).map((q) => ({
           id: q.id, category: q.category, text: q.text, ts: q.ts, status: q.status,
+          accountId: q.accountId || "", clue: q.clue || "",
           replies: q.replies || [] })) });
       }
       if (path === "/api/inquiries" && req.method === "POST") {
         const b = await readJson(req);
         if (!validDevice(b.deviceId)) return err("端末IDが必要です");
-        const text = cleanText(b.text, 1000);
+        const category = ["不具合", "要望", "コイン", "パスワード再設定", "その他"].includes(b.category) ? b.category : "その他";
+        const isReset = category === "パスワード再設定";
+        const accountId = cleanText(b.accountId, 20);
+        const clue = cleanText(b.clue, 500);
+        if (accountId && !validUserId(accountId)) return err("IDの形式を確認してね");
+        if (isReset && !accountId && !clue)
+          return err("忘れたIDか、本人確認の手がかり（表示名・フィルム名など）を入れてね");
+        const text = cleanText(b.text, 1000) || (isReset ? "パスワード再設定の依頼" : "");
         if (!text) return err("内容を入れてね");
-        const category = ["不具合", "要望", "コイン", "その他"].includes(b.category) ? b.category : "その他";
-        // 連投防止：直近1時間に5件まで
+        // 連投・スパム防止：端末とIP（ハッシュのみ保存）の両方で直近1時間を制限
+        const ip = req.headers.get("CF-Connecting-IP")
+          || (req.headers.get("X-Forwarded-For") || "").split(",")[0].trim();
+        const ipHash = ip ? (await sha256Hex("inq:" + ip)).slice(0, 16) : "";
         const keys = await listKeys(env, "inquiry:", 300);
-        let recent = 0;
+        let recentDevice = 0, recentIp = 0, recentResetDevice = 0, recentResetIp = 0;
         for (const k of keys) {
           const q = await readRaw(env, k);
-          if (q && q.deviceId === b.deviceId && Date.now() - q.ts < 3600000) recent++;
+          if (!q || Date.now() - q.ts >= 3600000) continue;
+          if (q.deviceId === b.deviceId) {
+            recentDevice++;
+            if (q.category === "パスワード再設定") recentResetDevice++;
+          }
+          if (ipHash && q.ipHash === ipHash) {
+            recentIp++;
+            if (q.category === "パスワード再設定") recentResetIp++;
+          }
         }
-        if (recent >= 5) return err("問い合わせが多すぎるよ。少し待ってね", 429);
+        if (recentDevice >= 5 || recentIp >= 10
+          || (isReset && (recentResetDevice >= 3 || recentResetIp >= 5)))
+          return err("問い合わせが多すぎるよ。少し待ってね", 429);
         const id = crypto.randomUUID().slice(0, 12);
         const q = { id, deviceId: b.deviceId, name: cleanText(b.name, 20),
-          category, text, ts: Date.now(), status: "open", replies: [] };
+          category, text, accountId, clue, ipHash,
+          ts: Date.now(), status: "open", replies: [] };
         await env.MINNA.put("inquiry:" + id, JSON.stringify(q), { expirationTtl: TTL });
         const idx0 = await readRaw(env, "inquiry-index:" + b.deviceId);
         const idx = Array.isArray(idx0) ? idx0 : [];
         idx.unshift(id);
         await env.MINNA.put("inquiry-index:" + b.deviceId, JSON.stringify(idx.slice(0, 50)), { expirationTtl: TTL });
-        return json({ ok: true, inquiry: { id, category, text, ts: q.ts, status: "open", replies: [] } });
+        return json({ ok: true, inquiry: { id, category, text, accountId, clue, ts: q.ts, status: "open", replies: [] } });
       }
 
 
@@ -743,7 +764,22 @@ async function handle(req, env) {
           }
           users.sort((a, b2) => b2.balance - a.balance);
           const inquiries = [];
-          for (const k of inqKeys) { const q = await readRaw(env, k); if (q) inquiries.push(q); }
+          for (const k of inqKeys) {
+            const q = await readRaw(env, k);
+            if (!q) continue;
+            // 管理画面で本人確認の判断ができるよう、送信元と依頼先アカウントの情報を付ける
+            q.senderUserId = userIdByDevice[q.deviceId] || null;
+            q.senderName = (profMap[q.deviceId] && profMap[q.deviceId].name) || q.name || "";
+            if (q.accountId) {
+              const target = await readRaw(env, "account:" + String(q.accountId).toLowerCase());
+              q.targetExists = !!target;
+              q.targetUserId = target ? target.userId : null;
+              q.targetSameDevice = !!(target && target.deviceId === q.deviceId);
+              q.targetName = target
+                ? ((profMap[target.deviceId] && profMap[target.deviceId].name) || "") : "";
+            }
+            inquiries.push(q);
+          }
           inquiries.sort((a, b2) => b2.ts - a.ts);
           const cfg = await loadOmikujiConfig(env);
           return json({ ok: true, users: users.slice(0, 200), films: films.slice(0, 200),
@@ -813,7 +849,36 @@ async function handle(req, env) {
           await env.MINNA.put("config:omikuji", JSON.stringify(cfg)); // 設定はTTLなし
           return json({ ok: true, omikuji: cfg });
         }
+        if (act === "inquiry-password-reset") {
+          // パスワード再設定依頼へ、仮パスワード発行＋問い合わせ返信を一度に行う
+          const q = await readRaw(env, "inquiry:" + String(b.inquiryId || ""));
+          if (!q) return err("問い合わせが見つかりません", 404);
+          if (q.category !== "パスワード再設定" || !q.accountId)
+            return err("この問い合わせには依頼IDがありません。返信で確認してね");
+          const acct = await loadAccount(env, String(q.accountId).toLowerCase());
+          if (!acct) return err("そのIDのアカウントが見つかりません", 404);
+          const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+          const rnd = new Uint8Array(10); crypto.getRandomValues(rnd);
+          const temp = [...rnd].map((n) => chars[n % chars.length]).join("");
+          const pw = await makePasswordRecord(temp);
+          await authDO(env, String(q.accountId).toLowerCase(), "passwordSet", pw);
+          const replyText = `パスワードをリセットしました。\nID：${acct.userId}\n仮パスワード：${temp}\nこの仮パスワードでログインして、設定から自分のパスワードに変更してね。仮パスワードは他の人に教えないでね。`;
+          q.replies = q.replies || [];
+          q.replies.push({ from: "admin", text: replyText, ts: Date.now() });
+          q.status = "answered";
+          await env.MINNA.put("inquiry:" + q.id, JSON.stringify(q), { expirationTtl: TTL });
+          await addNotif(env, q.deviceId, "inquiry", "問い合わせに返信が届いたよ", null);
+          await addNotif(env, acct.deviceId, "announce",
+            "管理者がパスワードをリセットしました。仮パスワードでログインして、設定から変更してね", null);
+          return json({ ok: true, userId: acct.userId, tempPassword: temp, inquiry: q });
+        }
         if (act === "password-reset") {
+          // deviceId指定に加え、userId指定でもリセットできる
+          if (b.userId && validUserId(String(b.userId).trim())) {
+            const acct0 = await loadAccount(env, String(b.userId).trim().toLowerCase());
+            if (!acct0) return err("アカウントが見つかりません", 404);
+            b.deviceId = acct0.deviceId;
+          }
           if (!validDevice(b.deviceId)) return err("対象ユーザーが不正です");
           const linked = await env.MINNA.get("account-by-device:" + b.deviceId);
           if (!linked) return err("このユーザーはアカウント未作成です", 404);
