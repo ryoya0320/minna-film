@@ -8,7 +8,7 @@
 <meta name="theme-color" id="themeColor" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <style>html,body{background:#fff;color-scheme:only light}
-/* v2.3.3 撮影枚数ステッパー±10／v2.3.2 自動アップデート（開いた時・画面復帰時・定期チェック） */
+/* v2.3.4 フィルター選択の具体的な写真プレビュー／v2.3.3 撮影枚数ステッパー±10 */
 /* v2.3.0 作成フロー7画面を本家寄せ（細字・余白多め・下寄り） */
 /* v2.3.1 アカウント必須（ゲスト廃止）: 未ログイン時は全画面ログイン/登録 */
 #authgate{position:fixed;top:0;bottom:0;left:0;right:0;margin-left:auto;margin-right:auto;width:min(430px,100%);background:#fff;z-index:45;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -49,6 +49,10 @@ body.create-mode .selbtn{padding:15px 0;font-weight:400;font-size:15px;border-co
 .scene .sea{top:57%;height:9%;background:linear-gradient(180deg,#2f7fc4,#8fcbe9)}
 .scene .sand{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,#efe0b4,#f7ecc9)}
 .scene .shadow{position:absolute;bottom:9%;width:15%;height:3.2%;border-radius:50%;background:rgba(90,70,30,.28);filter:blur(3px)}
+.scene img.samplephoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.scene .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(20,10,0,.32) 100%)}
+.scene .grain{position:absolute;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+.scene .datestamp{position:absolute;right:12px;bottom:10px;pointer-events:none;color:rgba(255,140,40,.92);font:700 13px ui-monospace,Menlo,monospace;text-shadow:0 1px 4px rgba(0,0,0,.5)}
 .fname{font-weight:600;font-size:16px;margin-top:18px}
 .restopt{border-radius:13px;padding:15px 16px;align-items:center}
 .restopt .tt{font-weight:500;font-size:15px}
@@ -471,7 +475,7 @@ header .sp{order:2}
 <div id="app">
   <header>
     <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
-    <div class="logo">memory.</div><div class="ver">v2.3.3</div>
+    <div class="logo">memory.</div><div class="ver">v2.3.4</div>
     <div class="sp"></div>
     <button class="coinpill" id="coinBtn" aria-label="コイン残高"><svg class="coinic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="12" y="16.4" text-anchor="middle" font-family="-apple-system,Hiragino Sans,sans-serif" font-size="12.5" font-weight="800" fill="currentColor">¥</text></svg> <span id="coinBal">-</span></button>
     <span class="bellwrap"><button class="bellbtn" id="bellBtn" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></button><span class="badge-dot" id="bellBadge" style="display:none">0</span></span>
@@ -535,7 +539,7 @@ header .sp{order:2}
 <script>
 "use strict";
 const API = "https://minna-film-api.eternity-73a2e8d5.workers.dev";
-const VERSION = "2.3.3";
+const VERSION = "2.3.4";
 const FILTERS = {
   none:{label:"No Filter", desc:"Original colors, no effect", css:"none"},
   portra400:{label:"Portra 400", desc:"Warm skin tones, soft contrast", css:"sepia(.45) saturate(1.25) contrast(1.08) brightness(1.03)"},
@@ -1976,8 +1980,10 @@ function renderCreate(){
     body=`<div class="steptitle" style="margin-top:11vh"><div class="g">フィルターを選択</div><div class="t">スワイプで選択</div></div>
       <div class="samplewrap">
         <div class="sample" id="sample">
-          <div class="scene" id="scene" style="filter:${filterOf(draft.filter).css}">
-            <div class="sun"></div><div class="sea"></div><div class="sand"></div><div class="shadow" style="left:22%"></div><div class="shadow" style="left:44%"></div><div class="shadow" style="left:66%"></div>
+          <div class="scene" id="scene">
+            <img class="samplephoto" id="samplePhoto" src="${API}/filter-sample.jpg?v=${VERSION}" alt="" draggable="false" decoding="async" style="filter:${filterOf(draft.filter).css}">
+            <div class="vignette"></div><div class="grain" id="sampleGrain" style="display:${draft.filter==="none"?"none":"block"}"></div>
+            <div class="datestamp" id="sampleDate"></div>
           </div>
         </div>
         <div class="fname" id="fname">${filterOf(draft.filter).label}</div>
@@ -2103,13 +2109,15 @@ function renderCreate(){
     });
   }
   if(createStep===4){
+    const sd=$("#sampleDate"); if(sd){ const n=new Date(); sd.textContent=`'${String(n.getFullYear()).slice(2)} ${n.getMonth()+1} ${n.getDate()}`; }
     let startX=null;
     const sample=$("#sample");
     const move=dir=>{
       let i=FILTER_ORDER.indexOf(draft.filter);
       i=(i+dir+FILTER_ORDER.length)%FILTER_ORDER.length;
       draft.filter=FILTER_ORDER[i];
-      $("#scene").style.filter=filterOf(draft.filter).css;
+      $("#samplePhoto").style.filter=filterOf(draft.filter).css;
+      $("#sampleGrain").style.display=draft.filter==="none"?"none":"block";
       $("#fname").textContent=filterOf(draft.filter).label;
       $("#fdesc").textContent=filterOf(draft.filter).desc||"";
       $("#fdots").querySelectorAll("i").forEach((d,j)=>d.classList.toggle("on",j===i));
