@@ -8,7 +8,7 @@
 <meta name="theme-color" id="themeColor" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <style>html,body{background:#fff;color-scheme:only light}
-/* v2.3.2 自動アップデート（開いた時・画面復帰時・定期チェック） */
+/* v2.3.3 撮影枚数ステッパー±10／v2.3.2 自動アップデート（開いた時・画面復帰時・定期チェック） */
 /* v2.3.0 作成フロー7画面を本家寄せ（細字・余白多め・下寄り） */
 /* v2.3.1 アカウント必須（ゲスト廃止）: 未ログイン時は全画面ログイン/登録 */
 #authgate{position:fixed;top:0;bottom:0;left:0;right:0;margin-left:auto;margin-right:auto;width:min(430px,100%);background:#fff;z-index:45;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -471,7 +471,7 @@ header .sp{order:2}
 <div id="app">
   <header>
     <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
-    <div class="logo">memory.</div><div class="ver">v2.3.2</div>
+    <div class="logo">memory.</div><div class="ver">v2.3.3</div>
     <div class="sp"></div>
     <button class="coinpill" id="coinBtn" aria-label="コイン残高"><svg class="coinic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="12" y="16.4" text-anchor="middle" font-family="-apple-system,Hiragino Sans,sans-serif" font-size="12.5" font-weight="800" fill="currentColor">¥</text></svg> <span id="coinBal">-</span></button>
     <span class="bellwrap"><button class="bellbtn" id="bellBtn" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></button><span class="badge-dot" id="bellBadge" style="display:none">0</span></span>
@@ -535,7 +535,7 @@ header .sp{order:2}
 <script>
 "use strict";
 const API = "https://minna-film-api.eternity-73a2e8d5.workers.dev";
-const VERSION = "2.3.2";
+const VERSION = "2.3.3";
 const FILTERS = {
   none:{label:"No Filter", desc:"Original colors, no effect", css:"none"},
   portra400:{label:"Portra 400", desc:"Warm skin tones, soft contrast", css:"sepia(.45) saturate(1.25) contrast(1.08) brightness(1.03)"},
@@ -2094,8 +2094,8 @@ function renderCreate(){
       $("#cStepper").style.display=draft.shotsPlus?"flex":"none";
       setShots(draft.shots);
     });
-    $("#cShotsMinus").onclick=()=>setShots(draft.shots-1);
-    $("#cShotsPlusBtn").onclick=()=>setShots(draft.shots+1);
+    $("#cShotsMinus").onclick=()=>setShots(draft.shots-10);
+    $("#cShotsPlusBtn").onclick=()=>setShots(draft.shots+10);
     setShots(draft.shots);
     $("#cDailyGrid").querySelectorAll(".selbtn").forEach(ch=>ch.onclick=()=>{
       draft.dailyLimit=ch.dataset.v==="none"?null:Number(ch.dataset.v); draft.packageId=null;
