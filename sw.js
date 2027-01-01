@@ -1,4 +1,4 @@
-const CACHE = "memory-v2.1.1";
+const CACHE = "memory-v2.2.0";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {

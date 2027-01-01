@@ -67,7 +67,11 @@ def main():
     metadata = {
         "main_module": "worker.js",
         "compatibility_date": "2026-01-01",
-        "bindings": [{"type": "kv_namespace", "name": "MINNA", "namespace_id": ns_id}],
+        "bindings": [
+            {"type": "kv_namespace", "name": "MINNA", "namespace_id": ns_id},
+            {"type": "durable_object_namespace", "name": "AUTH", "class_name": "AuthStore"},
+        ],
+        "migrations": {"old_tag": "v1", "new_tag": "v1", "steps": []},
     }
     # 管理者コードのハッシュはリポジトリ外のファイルから読み、secret bindingで渡す
     import os

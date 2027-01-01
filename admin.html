@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>memory. admin</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="memory. admin">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="https://minna-film-api.eternity-73a2e8d5.workers.dev/icon-180.png">
+<style>
+:root{--ink:#111;--sub:#8e8e93;--line:#ececec;--fill:#f5f5f7;--serif:"Hiragino Mincho ProN","YuMincho",Georgia,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html{background:#fff}html,body{height:100%;overflow:hidden;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#fff;color:var(--ink);font-size:14px;display:flex;flex-direction:column;position:fixed;inset:0}
+button{font-family:inherit}
+#app{width:100%;max-width:430px;margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column;background:#fff}
+header{flex:none;display:flex;align-items:center;gap:7px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid #f0f0f2;background:#fff}
+.logo{font-family:var(--serif);font-weight:700;font-size:23px;line-height:1}
+.admintag{background:#111;color:#fff;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:800;letter-spacing:.08em}
+.sp{flex:1}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px calc(52px + env(safe-area-inset-bottom))}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;background:var(--ink);color:#fff;text-align:center}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.35}
+.minibtn{background:var(--fill);border:0;border-radius:999px;padding:7px 12px;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.minibtn.dark{background:#111;color:#fff}.minibtn.red{color:#ff3b30}
+label.fl{display:block;font-size:11.5px;font-weight:600;color:var(--sub);margin:14px 0 6px}
+input[type=text],input[type=password],input[type=number]{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px;background:var(--fill);color:var(--ink);outline:none}
+textarea{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px;background:var(--fill);color:var(--ink);outline:none;font-family:inherit;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:8px 14px;border-radius:999px;border:0;background:var(--fill);color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tabs button{border:0;background:var(--fill);border-radius:999px;padding:8px 13px;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:#111;color:#fff}
+.row{border-bottom:1px solid var(--line);padding:11px 2px;font-size:13.5px}
+.sub2{color:var(--sub);font-size:11.5px;margin-top:2px;line-height:1.55;word-break:break-all}
+.badge{display:inline-block;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--fill);color:var(--sub)}
+.badge.acct{background:#111;color:#fff}
+.hint{font-size:11.5px;color:var(--sub);line-height:1.6;margin-top:8px;text-align:center}
+.empty{text-align:center;color:var(--sub);padding:24px 8px;font-size:13.5px}
+.spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite;margin:34px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.panel{background:var(--fill);border-radius:16px;padding:14px;margin-bottom:12px}
+.coinic{width:1.05em;height:1.05em;vertical-align:-.14em;display:inline-block}
+#toast{position:fixed;left:50%;bottom:calc(52px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:min(88vw,380px);text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.tempbox{background:#fff8e6;border:1px solid #f0d48a;border-radius:12px;padding:12px;margin-top:12px;line-height:1.7;font-size:13.5px}
+.tempbox b{font-size:17px;letter-spacing:.06em}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">memory.</div><span class="admintag">ADMIN</span>
+    <div class="sp"></div>
+    <button class="minibtn" id="refreshBtn" style="display:none">↻ 更新</button>
+    <button class="minibtn red" id="logoutBtn" style="display:none">閉じる</button>
+  </header>
+  <main id="main"><div class="spin"></div></main>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+const API = "https://minna-film-api.eternity-73a2e8d5.workers.dev";
+const COIN = `<svg class="coinic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="2.3"/><text x="12" y="16.4" text-anchor="middle" font-family="-apple-system,Hiragino Sans,sans-serif" font-size="12.5" font-weight="800" fill="currentColor">¥</text></svg>`;
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>\"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2800); }
+function adminCode(){ try{ return sessionStorage.getItem("mf_admin_code")||""; }catch(e){ return ""; } }
+async function api(action, body={}){
+  let r;
+  try{
+    r = await fetch(API+"/api/admin/"+action,{method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({code:adminCode(),...body})});
+  }catch(e){ throw new Error("通信できなかった…接続を確認してね"); }
+  const data = await r.json().catch(()=>({ok:false,error:"通信エラー（"+r.status+"）"}));
+  if(!r.ok || data.ok===false){
+    if(/管理者コード/.test(data.error||"")){ try{ sessionStorage.removeItem("mf_admin_code"); }catch(e){} }
+    throw new Error(data.error || ("エラー "+r.status));
+  }
+  return data;
+}
+const busy=new Set();
+async function guard(key,btn,fn){
+  if(busy.has(key)) return; busy.add(key);
+  if(btn) btn.disabled=true;
+  try{ return await fn(); }
+  finally{ busy.delete(key); if(btn&&btn.isConnected) btn.disabled=false; }
+}
+let data=null, tab="users", selectedUser=null, delta=100, reason="ボーナス", tempResult=null;
+
+function loginView(){
+  $("#refreshBtn").style.display="none"; $("#logoutBtn").style.display="none";
+  $("#main").innerHTML=`
+    <div style="text-align:center;margin-top:12vh">
+      <div style="font-family:var(--serif);font-size:44px;font-weight:700">m.</div>
+      <div style="color:var(--sub);font-size:12px;letter-spacing:.2em;font-weight:700;margin-top:6px">管理者画面</div>
+    </div>
+    <label class="fl">管理者コード</label>
+    <input type="password" id="codeIn" autocomplete="off" placeholder="管理者コード">
+    <div style="height:16px"></div>
+    <button class="btn" id="loginBtn">開く</button>
+    <p class="hint">コードを知っている人だけ開けます。<br>このタブを閉じると入力は消えます。</p>`;
+  const go=e=>guard("login",e.currentTarget,async()=>{
+    const code=$("#codeIn").value.trim();
+    if(!code) return toast("管理者コードを入れてね");
+    try{ sessionStorage.setItem("mf_admin_code",code); }catch(err){}
+    try{ data=await api("overview"); tab="users"; render(); }
+    catch(err){ toast(err.message); }
+  });
+  $("#loginBtn").onclick=go;
+  $("#codeIn").addEventListener("keydown",ev=>{ if(ev.key==="Enter") $("#loginBtn").click(); });
+}
+async function refresh(){
+  $("#main").innerHTML='<div class="spin"></div>';
+  try{ data=await api("overview"); render(); }
+  catch(e){ toast(e.message); if(!adminCode()) loginView(); else render(); }
+}
+function render(){
+  $("#refreshBtn").style.display=""; $("#logoutBtn").style.display="";
+  const d=data||{users:[],films:[],inquiries:[],omikuji:[]};
+  const tabs=[["users",`ユーザー ${d.users.length}`],["films",`フィルム ${d.films.length}`],
+    ["inquiries",`問い合わせ ${d.inquiries.length}`],["omikuji","おみくじ"],["announce","お知らせ"]];
+  let body="";
+  if(tab==="users"){
+    const sel=d.users.find(u=>u.deviceId===selectedUser);
+    body=(sel?`<div class="panel">
+      <b>${esc(sel.name||"名前なし")}</b> ${sel.userId?`<span class="badge acct">@${esc(sel.userId)}</span>`:'<span class="badge">ゲスト</span>'}
+      <span class="sub2">${COIN} ${Number(sel.balance||0).toLocaleString()}</span>
+      <label class="fl">コイン増減（プリセット）</label>
+      <div class="chips" id="deltaChips">${[-100,-50,-10,10,50,100,500].map(v=>
+        `<button class="chip ${delta===v?"on":""}" data-v="${v}">${v>0?"+":""}${v}</button>`).join("")}</div>
+      <label class="fl">金額（ステッパー）</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="minibtn" id="deltaMinus">−10</button>
+        <input type="number" id="deltaIn" value="${delta}" style="text-align:center">
+        <button class="minibtn" id="deltaPlus">+10</button>
+      </div>
+      <label class="fl">理由</label>
+      <div class="chips" id="reasonChips">${["ボーナス","補填","イベント","調整"].map(v=>
+        `<button class="chip ${reason===v?"on":""}" data-v="${v}">${v}</button>`).join("")}</div>
+      <div style="height:10px"></div>
+      <input type="text" id="reasonIn" maxlength="40" value="${esc(reason)}" placeholder="理由">
+      <div style="height:12px"></div>
+      <button class="btn" id="coinApply">コインを反映する</button>
+      ${sel.userId?`<div style="height:10px"></div>
+      <button class="btn" id="pwReset" style="background:var(--fill);color:var(--ink)">パスワードをリセット（仮パスワード発行）</button>
+      ${tempResult&&tempResult.deviceId===sel.deviceId?`<div class="tempbox">
+        @${esc(tempResult.userId)} の仮パスワード：<br><b>${esc(tempResult.tempPassword)}</b><br>
+        本人に伝えて、ログイン後に設定から変更してもらってね。この表示は1回だけだよ。</div>`:""}`:""}
+    </div>`:`<p class="hint">ユーザーを選ぶとコイン付与・減額とパスワードリセットができます。</p>`)
+    +(d.users.length?d.users.map(u=>`<div class="row">
+      <div style="display:flex;gap:10px;align-items:center">
+        <div style="flex:1"><b>${esc(u.name||"名前なし")}</b>
+          ${u.userId?`<span class="badge acct">@${esc(u.userId)}</span>`:'<span class="badge">ゲスト</span>'}
+          <div class="sub2">${COIN} ${Number(u.balance||0).toLocaleString()} ・ 作成フィルム ${u.films||0}件 ・ 最終ログイン ${esc(u.lastLoginDay||"-")} ・ 連続 ${u.streak||0}日</div>
+          <div class="sub2">${esc(String(u.deviceId).slice(0,13))}…</div></div>
+        <button class="minibtn ${selectedUser===u.deviceId?"dark":""}" data-user="${esc(u.deviceId)}">選択</button>
+      </div></div>`).join(""):'<div class="empty">ユーザーがいないよ</div>');
+  } else if(tab==="films"){
+    body=d.films.length?d.films.map(f=>`<div class="row">
+      <b>${esc(f.title)}</b> <span class="badge">${f.developed?"現像済み":"撮影中"}</span>
+      <div class="sub2">${esc(f.code)} ・ ${f.people}/${f.maxPeople}人 ・ 写真 ${f.photos}枚（${f.shotsPerPerson}枚/人）<br>
+      作成 ${new Date(f.createdAt).toLocaleDateString("ja-JP")} ・ 現像 ${new Date(f.developAt).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        ${f.developed?"":`<button class="minibtn dark" data-develop="${esc(f.code)}">強制現像</button>`}
+        <button class="minibtn red" data-delete-film="${esc(f.code)}">削除</button>
+      </div></div>`).join(""):'<div class="empty">フィルムがないよ</div>';
+  } else if(tab==="inquiries"){
+    body=d.inquiries.length?d.inquiries.map((q,i)=>`<div class="row">
+      <span class="badge">${esc(q.category)}</span> <b>${esc(q.name||"名前なし")}</b>
+      <span class="sub2">${new Date(q.ts).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</span>
+      <div style="margin-top:6px;line-height:1.6">${esc(q.text)}</div>
+      ${(q.replies||[]).map(r=>`<div style="background:var(--fill);border-radius:12px;padding:9px 11px;margin-top:7px;line-height:1.6"><b>返信</b><br>${esc(r.text)}</div>`).join("")}
+      <textarea id="reply${i}" rows="2" maxlength="1000" placeholder="返信を書く" style="margin-top:9px"></textarea>
+      <div style="height:8px"></div>
+      <button class="minibtn dark" data-reply="${esc(q.id)}" data-i="${i}">返信する</button>
+    </div>`).join(""):'<div class="empty">問い合わせはないよ</div>';
+  } else if(tab==="omikuji"){
+    body=`<p class="hint">景品コインと出やすさ（重み）を変更できます。重みが大きいほど出やすいです。</p>`
+      +d.omikuji.map((c,i)=>`<div class="row">
+        <b style="font-family:var(--serif);font-size:18px">${esc(c.label)}</b>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px">
+          <label><span class="sub2">コイン</span><input type="number" id="omiCoins${i}" min="0" max="1000" value="${Number(c.coins)||0}"></label>
+          <label><span class="sub2">重み</span><input type="number" id="omiWeight${i}" min="0" max="1000" value="${Number(c.weight)||0}"></label>
+        </div></div>`).join("")
+      +`<div style="height:16px"></div><button class="btn" id="omiSave">おみくじ設定を保存</button>`;
+  } else {
+    body=`<p class="hint">全ユーザーに通知として届きます。</p>
+      <textarea id="announceText" rows="4" maxlength="200" placeholder="お知らせの内容"></textarea>
+      <div style="height:14px"></div><button class="btn" id="announceSend">全員に送信する</button>`;
+  }
+  $("#main").innerHTML=`
+    <div class="tabs">${tabs.map(([v,l])=>`<button data-tab="${v}" class="${tab===v?"on":""}">${l}</button>`).join("")}</div>
+    ${body}`;
+  document.querySelectorAll("[data-tab]").forEach(el=>el.onclick=()=>{ tab=el.dataset.tab; render(); });
+  document.querySelectorAll("[data-user]").forEach(el=>el.onclick=()=>{
+    selectedUser=el.dataset.user; tempResult=null; render();
+    $("#main").scrollTop=0;
+  });
+  const dc=$("#deltaChips");
+  if(dc){
+    dc.querySelectorAll(".chip").forEach(el=>el.onclick=()=>{
+      delta=Number(el.dataset.v); $("#deltaIn").value=delta;
+      dc.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===el));
+    });
+    $("#deltaMinus").onclick=()=>{ delta=(Number($("#deltaIn").value)||0)-10; $("#deltaIn").value=delta; };
+    $("#deltaPlus").onclick=()=>{ delta=(Number($("#deltaIn").value)||0)+10; $("#deltaIn").value=delta; };
+    $("#reasonChips").querySelectorAll(".chip").forEach(el=>el.onclick=()=>{
+      reason=el.dataset.v; $("#reasonIn").value=reason;
+      $("#reasonChips").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===el));
+    });
+    $("#coinApply").onclick=e=>guard("coins",e.currentTarget,async()=>{
+      const dlt=Math.round(Number($("#deltaIn").value)||0);
+      const rsn=$("#reasonIn").value.trim()||"管理者からの付与";
+      if(!dlt) return toast("金額を入れてね");
+      if(!confirm(`${dlt>0?"+":""}${dlt}コインを反映する？`)) return;
+      try{
+        const r=await api("coins",{deviceId:selectedUser,delta:dlt,reason:rsn});
+        toast(`反映したよ（残高 ${Number(r.balance).toLocaleString()}コイン）`);
+        await refresh();
+      }catch(err){ toast(err.message); }
+    });
+    const pr=$("#pwReset");
+    if(pr) pr.onclick=e=>guard("pwReset",e.currentTarget,async()=>{
+      if(!confirm("このユーザーのパスワードをリセットして仮パスワードを発行する？ 今のログインは全部切れるよ")) return;
+      try{
+        const r=await api("password-reset",{deviceId:selectedUser});
+        tempResult={deviceId:selectedUser,userId:r.userId,tempPassword:r.tempPassword};
+        render(); toast("仮パスワードを発行したよ");
+      }catch(err){ toast(err.message); }
+    });
+  }
+  document.querySelectorAll("[data-develop]").forEach(el=>el.onclick=()=>guard("dev:"+el.dataset.develop,el,async()=>{
+    if(!confirm("このフィルムを強制現像する？")) return;
+    try{ await api("film-develop",{filmCode:el.dataset.develop}); toast("現像したよ"); await refresh(); }
+    catch(e){ toast(e.message); }
+  }));
+  document.querySelectorAll("[data-delete-film]").forEach(el=>el.onclick=()=>guard("del:"+el.dataset.deleteFilm,el,async()=>{
+    if(!confirm("このフィルムを削除する？ 写真も消えるよ")) return;
+    try{ await api("film-delete",{filmCode:el.dataset.deleteFilm}); toast("削除したよ"); await refresh(); }
+    catch(e){ toast(e.message); }
+  }));
+  document.querySelectorAll("[data-reply]").forEach(el=>el.onclick=()=>guard("rep:"+el.dataset.reply,el,async()=>{
+    const text=$("#reply"+el.dataset.i).value.trim();
+    if(!text) return toast("返信を入れてね");
+    try{ await api("inquiry-reply",{inquiryId:el.dataset.reply,text}); toast("返信したよ"); await refresh(); }
+    catch(e){ toast(e.message); }
+  }));
+  const omiSave=$("#omiSave");
+  if(omiSave) omiSave.onclick=e=>guard("omi",e.currentTarget,async()=>{
+    const config=d.omikuji.map((c,i)=>({...c,
+      coins:Math.max(0,Math.min(1000,Math.round(Number($("#omiCoins"+i).value)||0))),
+      weight:Math.max(0,Math.min(1000,Number($("#omiWeight"+i).value)||0))}));
+    if(config.reduce((a,c)=>a+c.weight,0)<=0) return toast("重みの合計を1以上にしてね");
+    try{
+      const r=await api("omikuji-config",{config});
+      data.omikuji=r.omikuji; toast("おみくじ設定を保存したよ"); render();
+    }catch(err){ toast(err.message); }
+  });
+  const ann=$("#announceSend");
+  if(ann) ann.onclick=e=>guard("announce",e.currentTarget,async()=>{
+    const text=$("#announceText").value.trim();
+    if(!text) return toast("お知らせを入れてね");
+    if(!confirm("全ユーザーに送信する？")) return;
+    try{
+      const r=await api("announce",{text});
+      toast(`${r.sent}人に送信したよ`); $("#announceText").value="";
+    }catch(err){ toast(err.message); }
+  });
+}
+$("#refreshBtn").onclick=e=>guard("refresh",e.currentTarget,refresh);
+$("#logoutBtn").onclick=()=>{
+  try{ sessionStorage.removeItem("mf_admin_code"); }catch(e){}
+  data=null; selectedUser=null; tempResult=null; loginView(); toast("管理者コードを消したよ");
+};
+if(adminCode()) refresh(); else loginView();
+</script>
+</body>
+</html>
