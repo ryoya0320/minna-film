@@ -315,6 +315,19 @@ main{animation:none;padding:6px 16px 150px}
 .bottombar{background:transparent;border-top:0;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
 .homebar{background:#fff;border:1.5px solid #d8d8de;border-radius:22px;padding:8px 8px 8px 16px;box-shadow:0 14px 38px rgba(0,0,0,.20),0 2px 8px rgba(0,0,0,.10)}
 .homebar .join svg{width:22px;height:22px;flex:none}
+
+/* v2.2.9 ヘッダーのはみ出し修正（393px幅で残高6桁でも全部収まる） */
+header{gap:4px;padding-left:12px;padding-right:12px}
+.logo{font-size:24px;flex:none}
+.ver{font-size:8.5px;flex:none}
+.sp{min-width:0}
+.coinpill{padding:7px 9px;font-size:13px;gap:3px;flex:none;white-space:nowrap}
+.coinpill .coinic{width:16px;height:16px}
+.helpbtn,.gearbtn,.bellbtn{width:34px;height:34px}
+.helpbtn{font-size:17px}
+.gearbtn svg{width:20px;height:20px}
+.bellbtn svg{width:19px;height:19px}
+.bellwrap{flex:none}
 </style>
 </head>
 <body>
@@ -325,7 +338,7 @@ main{animation:none;padding:6px 16px 150px}
 <div id="app">
   <header>
     <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
-    <div class="logo">memory.</div><div class="ver">v2.2.8</div>
+    <div class="logo">memory.</div><div class="ver">v2.2.9</div>
     <div class="sp"></div>
     <button class="coinpill" id="coinBtn" aria-label="コイン残高"><svg class="coinic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="12" y="16.4" text-anchor="middle" font-family="-apple-system,Hiragino Sans,sans-serif" font-size="12.5" font-weight="800" fill="currentColor">¥</text></svg> <span id="coinBal">-</span></button>
     <span class="bellwrap"><button class="bellbtn" id="bellBtn" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></button><span class="badge-dot" id="bellBadge" style="display:none">0</span></span>
@@ -389,7 +402,7 @@ main{animation:none;padding:6px 16px 150px}
 <script>
 "use strict";
 const API = "https://minna-film-api.eternity-73a2e8d5.workers.dev";
-const VERSION = "2.2.8";
+const VERSION = "2.2.9";
 const FILTERS = {
   none:{label:"No Filter", desc:"Original colors, no effect", css:"none"},
   portra400:{label:"Portra 400", desc:"Warm skin tones, soft contrast", css:"sepia(.45) saturate(1.25) contrast(1.08) brightness(1.03)"},
