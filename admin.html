@@ -72,7 +72,7 @@ const COIN = `<svg class="coinic" viewBox="0 0 24 24" aria-hidden="true"><circle
 const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>\"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2800); }
-const VERSION="2.3.5";
+const VERSION="2.3.6";
 $("#verTag").textContent="v"+VERSION;
 function adminCode(){
   try{
@@ -345,8 +345,11 @@ function applyUpdate(latest){
   const u=new URL(location.href); u.searchParams.set("v",latest);
   setTimeout(()=>location.replace(u.toString()),350);
 }
+let lastUpdCheck=0;
 async function checkUpdate(){
   if(updChecking || document.hidden) return;
+  if(Date.now()-lastUpdCheck<25000) return;
+  lastUpdCheck=Date.now();
   updChecking=true;
   try{
     if(swReg) swReg.update().catch(()=>{});

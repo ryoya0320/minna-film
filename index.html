@@ -205,6 +205,10 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 #shutter i{display:block;width:100%;height:100%;border-radius:50%;background:#fff}
 #shutter:active i{transform:scale(.9)}
 #shutter:disabled{opacity:.35}
+#camBusy{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);display:none;align-items:center;gap:8px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:600;padding:8px 16px;border-radius:999px;z-index:5;pointer-events:none}
+#camBusy.show{display:flex}
+#camBusy i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cambusyspin .7s linear infinite}
+@keyframes cambusyspin{to{transform:rotate(360deg)}}
 #flashfx{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
 #lightbox{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);background:rgba(0,0,0,.96);z-index:55;display:none;flex-direction:column}
 #lightbox.open{display:flex}
@@ -500,7 +504,7 @@ header.hasback .ver{left:38px;top:calc(45px + env(safe-area-inset-top))}
 <div id="app">
   <header>
     <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
-    <div class="logo">memory.</div><div class="ver">v2.3.5</div>
+    <div class="logo">memory.</div><div class="ver">v2.3.6</div>
     <div class="sp"></div>
     <button class="coinpill" id="coinBtn" aria-label="コイン残高"><svg class="coinic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="12" y="16.4" text-anchor="middle" font-family="-apple-system,Hiragino Sans,sans-serif" font-size="12.5" font-weight="800" fill="currentColor">¥</text></svg> <span id="coinBal">-</span></button>
     <span class="bellwrap"><button class="bellbtn" id="bellBtn" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></button><span class="badge-dot" id="bellBadge" style="display:none">0</span></span>
@@ -518,6 +522,7 @@ header.hasback .ver{left:38px;top:calc(45px + env(safe-area-inset-top))}
     <div id="flashfx"></div>
     <div id="windfx">m.</div>
     <div id="timerfx"></div>
+    <div id="camBusy"><i></i>保存中…</div>
     <div class="camtools">
       <button class="camtool" id="zoomBtn" aria-label="ズーム">1×</button>
       <button class="camtool" id="timerBtn" aria-label="タイマー">⏱</button>
@@ -547,7 +552,7 @@ header.hasback .ver{left:38px;top:calc(45px + env(safe-area-inset-top))}
 <div id="lightbox">
   <button class="lbnav" id="lbPrev" style="left:12px" aria-label="前へ">‹</button>
   <button class="lbnav" id="lbNext" style="right:12px" aria-label="次へ">›</button>
-  <img id="lbimg" alt="">
+  <img id="lbimg" alt="" decoding="async">
   <div class="lbbar">
     <div style="flex:1"><div id="lbwho" style="font-weight:700"></div><div id="lbwhen" style="font-size:12px;opacity:.75"></div></div>
     <button class="lbbtn" id="lbShare">共有</button>
@@ -564,7 +569,7 @@ header.hasback .ver{left:38px;top:calc(45px + env(safe-area-inset-top))}
 <script>
 "use strict";
 const API = "https://minna-film-api.eternity-73a2e8d5.workers.dev";
-const VERSION = "2.3.5";
+const VERSION = "2.3.6";
 const FILTERS = {
   none:{label:"No Filter", desc:"Original colors, no effect", css:"none"},
   portra400:{label:"Portra 400", desc:"Warm skin tones, soft contrast", css:"sepia(.45) saturate(1.25) contrast(1.08) brightness(1.03)"},
@@ -847,6 +852,35 @@ function normalizeFilm(f){
   f.shotsPerPerson = Number(f.shotsPerPerson)||10; f.maxPeople = Number(f.maxPeople)||10;
   return f;
 }
+function canvasToDataUrl(c, quality){
+  // toDataURL（同期・UIブロック）の代わりに toBlob（非同期）でエンコードする
+  return new Promise(resolve=>{
+    if(c.toBlob){
+      c.toBlob(blob=>{
+        if(!blob){ resolve(c.toDataURL("image/jpeg",quality)); return; }
+        const r=new FileReader();
+        r.onload=()=>resolve(r.result);
+        r.onerror=()=>resolve(c.toDataURL("image/jpeg",quality));
+        r.readAsDataURL(blob);
+      },"image/jpeg",quality);
+    } else resolve(c.toDataURL("image/jpeg",quality));
+  });
+}
+let _noiseTile=null;
+function grainPattern(ctx){
+  // 粒子は全ピクセルのgetImageDataループではなく、事前生成したノイズタイルのパターン塗りで付ける
+  if(!_noiseTile){
+    const t=document.createElement("canvas"); t.width=t.height=160;
+    const tc=t.getContext("2d"), id=tc.createImageData(160,160), d=id.data;
+    for(let i=0;i<d.length;i+=4){
+      const v=128+Math.round((Math.random()-0.5)*72);
+      d[i]=d[i+1]=d[i+2]=v; d[i+3]=255;
+    }
+    tc.putImageData(id,0,0);
+    _noiseTile=t;
+  }
+  return ctx.createPattern(_noiseTile,"repeat");
+}
 function loadImageFile(file, maxPx, cb){
   if(!file) return;
   if(file.size > 25*1024*1024) return toast("写真が大きすぎるよ（25MBまで）");
@@ -859,7 +893,7 @@ function loadImageFile(file, maxPx, cb){
       c.width = Math.max(1,Math.round(img.naturalWidth*scale));
       c.height = Math.max(1,Math.round(img.naturalHeight*scale));
       c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-      cb(c.toDataURL("image/jpeg",0.82), c);
+      canvasToDataUrl(c,0.82).then(dataUrl=>cb(dataUrl,c));
     }catch(e){ toast("写真を読み込めなかった…別の写真で試してね"); }
     URL.revokeObjectURL(url);
   };
@@ -889,9 +923,9 @@ function setCreateMode(on){ document.body.classList.toggle("create-mode",!!on); 
 function setBottom(html){ const b=$("#bottombar"); if(html){b.innerHTML=html;b.style.display="block";} else b.style.display="none"; }
 const GRADS = ["linear-gradient(160deg,#b8c9d9,#7d94a8)","linear-gradient(160deg,#e5d3b8,#c2a878)","linear-gradient(160deg,#c9d6c5,#8aa384)","linear-gradient(160deg,#dcc7c7,#b08d8d)","linear-gradient(160deg,#c7cbe0,#8d94b8)","linear-gradient(160deg,#e8e0cc,#bfae8a)"];
 function coverInner(f){
-  if(f.coverUrl && /^\/api\/cover\//.test(f.coverUrl)) return `<img src="${API}${esc(f.coverUrl)}" alt="">`;
+  if(f.coverUrl && /^\/api\/cover\//.test(f.coverUrl)) return `<img src="${API}${esc(f.coverUrl)}" alt="" decoding="async">`;
   const p = f.photos && f.photos[0];
-  if(p && p.url && /^\/api\/photo\//.test(p.url)) return `<img src="${API}${esc(p.url)}" alt="">`;
+  if(p && p.url && /^\/api\/photo\//.test(p.url)) return `<img src="${API}${esc(p.url)}" alt="" decoding="async">`;
   if(p && p.thumb && /^data:image\/jpeg;base64,/.test(p.thumb)) return `<img class="blur" src="${p.thumb}" alt="">`;
   const col = safeColorJS(f.titleColor);
   return `<div style="position:absolute;inset:0;background:linear-gradient(160deg,${col}33,${col}88)"></div><div class="init">${esc(firstChar(f.title))}</div>`;
@@ -2310,12 +2344,12 @@ function renderFilm(){
   } else if(film.developed || film.gallery==="none"){
     const visible=film.photos.map((p,i)=>({p,i})).filter(x=>x.p.url && /^\/api\/photo\//.test(x.p.url));
     galleryHtml=visible.length
-      ? `<div class="grid">${visible.map(({p,i})=>`<div class="ph" data-i="${i}"><img loading="lazy" src="${API}${esc(p.url)}" alt=""><div class="who">${esc(p.name)}</div></div>`).join("")}</div>`
+      ? `<div class="grid">${visible.map(({p,i})=>`<div class="ph" data-i="${i}"><img loading="lazy" decoding="async" src="${API}${esc(p.url)}" alt=""><div class="who">${esc(p.name)}</div></div>`).join("")}</div>`
       : `<div class="empty">${film.photoCount?"写真を読み込めなかった…引っ張って更新してね":"まだ写真がないよ"}</div>`;
   } else if(film.gallery==="blur"){
     galleryHtml=film.photos.length
       ? `<p class="sub" style="margin-top:8px">現像まではぼんやりだけ。はっきり見えるのは現像後。</p>
-         <div class="grid">${film.photos.map(p=>`<div class="ph blur">${p.thumb&&/^data:image\/jpeg;base64,/.test(p.thumb)?`<img src="${p.thumb}" alt="">`:""}<div class="who">${esc(p.name)}</div></div>`).join("")}</div>`
+         <div class="grid">${film.photos.map(p=>`<div class="ph blur">${p.thumb&&/^data:image\/jpeg;base64,/.test(p.thumb)?`<img loading="lazy" decoding="async" src="${p.thumb}" alt="">`:""}<div class="who">${esc(p.name)}</div></div>`).join("")}</div>`
       : `<div class="empty">まだ写真がないよ</div>`;
   } else {
     galleryHtml=`<div class="lockbox"><div class="ic">🔒</div>
@@ -2393,6 +2427,7 @@ function renderFilm(){
   if(!film.developed){
     let checking=false, nextCheck=0;
     countdownTimer=setInterval(async()=>{
+      if(document.hidden) return;
       const el=$("#countdown");
       if(!el || view.name!=="film" || !film){ clearInterval(countdownTimer); return; }
       el.textContent=remainText(film.developAt);
@@ -2622,7 +2657,7 @@ async function startStream(wantFacing){
   try{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error("unsupported");
     const next=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:{ideal:wantFacing},width:{ideal:1920},height:{ideal:1920}},audio:false});
+      video:{facingMode:{ideal:wantFacing},width:{ideal:1280,max:1600},height:{ideal:1280,max:1600},frameRate:{ideal:30,max:30}},audio:false});
     if(gen!==camGen || !$("#camview").classList.contains("open")){
       next.getTracks().forEach(t=>t.stop());
       return false;
@@ -2752,12 +2787,13 @@ $("#shutter").onclick=e=>guard("shutter",e.currentTarget,async()=>{
   if(!stream || !v.videoWidth){ toast(cameraErrorText(null)); return; }
   const fx=$("#flashfx"); fx.style.transition="none"; fx.style.opacity="0.9";
   requestAnimationFrame(()=>{ fx.style.transition="opacity .35s"; fx.style.opacity="0"; });
+  windFx(); // 巻き上げ演出は処理・アップロードと並行（完了を待たせない）
   await processAndUpload(v, v.videoWidth, v.videoHeight, "camera");
 });
 $("#filePick").onchange=e=>{
   const file=e.target.files[0]; e.target.value="";
   if(!file) return;
-  loadImageFile(file,1600,(dataUrl,canvas)=>{
+  loadImageFile(file,1280,(dataUrl,canvas)=>{
     processAndUpload(canvas,canvas.width,canvas.height,"upload");
   });
 };
@@ -2768,6 +2804,7 @@ async function processAndUpload(src, w, h, source){
   if(film.dailyLimit && (film.myTodayShots||0)>=film.dailyLimit) return toast("今日の撮影上限に達したよ。また明日撮ってね");
   const beforeBalance=wallet?wallet.balance:null;
   $("#shutter").disabled=true;
+  $("#camBusy").classList.add("show");
   try{
     const scale=Math.min(1,1280/Math.max(w,h));
     const cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale));
@@ -2781,16 +2818,19 @@ async function processAndUpload(src, w, h, source){
     } else ctx.drawImage(src,0,0,cw,ch);
     ctx.setTransform(1,0,0,1,0,0);
     try{ ctx.filter="none"; }catch(e){}
+    // フレーム取得後に一度UIへ制御を返し、フラッシュ・処理中表示を描画させる
+    await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
     const g=ctx.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*0.45,cw/2,ch/2,Math.max(cw,ch)*0.75);
     g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(20,10,0,0.32)");
     ctx.fillStyle=g; ctx.fillRect(0,0,cw,ch);
     if(film.filter!=="none" && film.filter!=="standard"){
-      const id=ctx.getImageData(0,0,cw,ch), d=id.data;
-      for(let i=0;i<d.length;i+=16){
-        const n=(Math.random()-0.5)*22;
-        for(let k=0;k<16 && i+k<d.length;k+=4){ d[i+k]+=n; d[i+k+1]+=n; d[i+k+2]+=n; }
-      }
-      ctx.putImageData(id,0,0);
+      ctx.save();
+      ctx.globalCompositeOperation="overlay";
+      if(ctx.globalCompositeOperation!=="overlay") ctx.globalAlpha=0.07;
+      else ctx.globalAlpha=0.5;
+      ctx.fillStyle=grainPattern(ctx);
+      ctx.fillRect(0,0,cw,ch);
+      ctx.restore();
     }
     const now=new Date();
     const stamp=`'${String(now.getFullYear()).slice(2)} ${now.getMonth()+1} ${now.getDate()}`;
@@ -2798,10 +2838,9 @@ async function processAndUpload(src, w, h, source){
     ctx.textAlign="right"; ctx.fillStyle="rgba(255,140,40,0.92)";
     ctx.shadowColor="rgba(0,0,0,.5)"; ctx.shadowBlur=4;
     ctx.fillText(stamp,cw-18,ch-18);
-    const dataUrl=c.toDataURL("image/jpeg",0.82);
     const tc=document.createElement("canvas"); tc.width=48; tc.height=Math.max(1,Math.round(48*ch/cw));
     tc.getContext("2d").drawImage(c,0,0,tc.width,tc.height);
-    const thumb=tc.toDataURL("image/jpeg",0.6);
+    const [dataUrl,thumb]=await Promise.all([canvasToDataUrl(c,0.82),canvasToDataUrl(tc,0.6)]);
     const clientId=newId();
     const code=film.code;
     const upload=()=>api(`/api/films/${encodeURIComponent(code)}/photos`,
@@ -2816,13 +2855,13 @@ async function processAndUpload(src, w, h, source){
     }
     film=normalizeFilm(result);
     setWallet(result.wallet);
-    await windFx();
     const delta=(beforeBalance!==null&&wallet)?wallet.balance-beforeBalance:null;
     toast(delta>0?`撮れた！写真は現像までお楽しみ（+${delta}コイン）`
       :"撮れた！写真は現像までお楽しみ（今日のコイン上限）");
     updateCamUI();
     if(film.myShots>=film.shotsPerPerson) toast("上限まで撮ったよ。現像を待とう");
   }catch(e){ toast(e.message||"アップロードできなかった"); }
+  $("#camBusy").classList.remove("show");
   if(film) $("#shutter").disabled=film.myShots>=film.shotsPerPerson||!!(film.dailyLimit&&(film.myTodayShots||0)>=film.dailyLimit);
   });
 }
@@ -2830,7 +2869,7 @@ async function processAndUpload(src, w, h, source){
 /* ---------- 起動 ---------- */
 $("#backBtn").onclick=()=>{ viewToken++; renderHome(); };
 /* ---------- 自動アップデート ---------- */
-let swReg=null, updChecking=false;
+let swReg=null, updChecking=false, lastUpdCheck=0;
 function verNewer(a,b){ // a が b より新しいか
   const pa=String(a).split(".").map(n=>parseInt(n,10)||0), pb=String(b).split(".").map(n=>parseInt(n,10)||0);
   for(let i=0;i<Math.max(pa.length,pb.length);i++){ if((pa[i]||0)!==(pb[i]||0)) return (pa[i]||0)>(pb[i]||0); }
@@ -2838,6 +2877,8 @@ function verNewer(a,b){ // a が b より新しいか
 }
 async function checkUpdate(){
   if(updChecking || document.hidden) return;
+  if(Date.now()-lastUpdCheck<30000) return; // focus/pageshow/visibilityの重複発火を間引く
+  lastUpdCheck=Date.now();
   updChecking=true;
   try{
     if(swReg) swReg.update().catch(()=>{});
