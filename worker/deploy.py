@@ -69,6 +69,21 @@ def main():
         "compatibility_date": "2026-01-01",
         "bindings": [{"type": "kv_namespace", "name": "MINNA", "namespace_id": ns_id}],
     }
+    # 管理者コードのハッシュはリポジトリ外のファイルから読み、secret bindingで渡す
+    import os
+    admin_hash = os.environ.get("MINNA_ADMIN_HASH", "")
+    secret_file = pathlib.Path.home() / "workspace/projects/.minna-film-admin.json"
+    if not admin_hash and secret_file.exists():
+        try:
+            admin_hash = json.loads(secret_file.read_text()).get("sha256", "")
+        except Exception:
+            admin_hash = ""
+    if admin_hash:
+        metadata["bindings"].append(
+            {"type": "secret_text", "name": "ADMIN_CODE_HASH", "text": admin_hash})
+        print("admin secret binding: set")
+    else:
+        print("admin secret binding: NOT set (admin disabled)")
     boundary = uuid.uuid4().hex
     body = b""
     body += f"--{boundary}\r\nContent-Disposition: form-data; name=\"metadata\"\r\nContent-Type: application/json\r\n\r\n".encode() + json.dumps(metadata).encode() + b"\r\n"
