@@ -482,7 +482,7 @@ async function handle(req, env) {
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return new Response(bytes, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=604800", ...CORS } });
       }
-      if (path === "/" || path === "/api/health") return json({ ok: true, app: "memory", version: "2.3.7" });
+      if (path === "/" || path === "/api/health") return json({ ok: true, app: "memory", version: "2.3.8" });
 
       if (path === "/api/wallet" && req.method === "GET") {
         const deviceId = url.searchParams.get("d") || "";
@@ -1067,6 +1067,98 @@ async function handle(req, env) {
         return json(publicFilm(f, url.searchParams.get("d") || ""));
       }
 
+
+      // 写真のバッチ追加（複数選択用）。multipartで最大12枚を一度に受け、
+      // フィルム保存・コイン付与・通知はバッチごとに1回だけ行う。
+      // 写真はbase64でなくバイナリのままKVへ保存する（記録にbin:1）。
+      const mBatch = path.match(/^\/api\/films\/([A-Z0-9]{6,8})\/photos\/batch$/);
+      if (mBatch && req.method === "POST") {
+        const f = await loadFilm(env, mBatch[1]);
+        if (!f) return err("フィルムが見つかりません。コードを確認してね", 404);
+        const len = Number(req.headers.get("Content-Length") || 0);
+        if (len > 26000000) return err("データが大きすぎます", 413);
+        let form;
+        try { form = await req.formData(); }
+        catch { return err("リクエストが不正です", 400); }
+        const deviceId = String(form.get("deviceId") || "");
+        if (!validDevice(deviceId)) return err("端末IDが必要です");
+        const me = f.participants.find((x) => x.deviceId === deviceId);
+        if (!me) return err("先にフィルムに参加してね", 403);
+        const source = form.get("source") === "camera" ? "camera" : "upload";
+        if (source === "upload" && f.allowUpload === false)
+          return err("このフィルムはカメラロールからの追加が禁止されています", 403);
+        if (isDeveloped(f)) return err("もう現像済みなので撮れません");
+        let clientIds = [];
+        try { clientIds = JSON.parse(String(form.get("clientIds") || "[]")); } catch { clientIds = []; }
+        if (!Array.isArray(clientIds)) clientIds = [];
+        const photoFiles = form.getAll("photo").slice(0, 12);
+        const thumbFiles = form.getAll("thumb");
+        if (!photoFiles.length) return err("写真がありません");
+        const mine = f.photos.filter((x) => x.deviceId === deviceId).length;
+        const todayCount = f.photos.filter((x) => x.deviceId === deviceId &&
+          jstDayKey(x.ts) === jstDayKey(Date.now())).length;
+        let room = Math.min(f.shotsPerPerson - mine,
+          f.dailyLimit ? f.dailyLimit - todayCount : Infinity,
+          f.maxPeople * f.shotsPerPerson - f.photos.length);
+        const existing = new Set(f.photos.filter((x) => x.deviceId === deviceId && x.clientId)
+          .map((x) => x.clientId));
+        const jobs = [];
+        let duplicated = 0, rejected = 0;
+        for (let i = 0; i < photoFiles.length; i++) {
+          const cid = typeof clientIds[i] === "string" && /^[A-Za-z0-9-]{8,64}$/.test(clientIds[i])
+            ? clientIds[i] : null;
+          if (cid && existing.has(cid)) { duplicated++; continue; }
+          if (room <= 0) { rejected++; continue; }
+          const file = photoFiles[i];
+          if (!file || typeof file.arrayBuffer !== "function" || file.size > 2200000) { rejected++; continue; }
+          room--;
+          if (cid) existing.add(cid);
+          jobs.push({ file, thumb: thumbFiles[i], cid });
+        }
+        const records = [];
+        await Promise.all(jobs.map(async (job) => {
+          const buf = await job.file.arrayBuffer();
+          const head = new Uint8Array(buf.slice(0, 3));
+          if (head[0] !== 0xff || head[1] !== 0xd8) { rejected++; return; }
+          let thumb = null;
+          try {
+            if (job.thumb && typeof job.thumb.arrayBuffer === "function" && job.thumb.size <= 8000) {
+              const tb = new Uint8Array(await job.thumb.arrayBuffer());
+              if (tb[0] === 0xff && tb[1] === 0xd8) {
+                let bin = "";
+                for (let i = 0; i < tb.length; i += 8192)
+                  bin += String.fromCharCode.apply(null, tb.subarray(i, i + 8192));
+                thumb = "data:image/jpeg;base64," + btoa(bin);
+              }
+            }
+          } catch (e) { thumb = null; }
+          const id = crypto.randomUUID().slice(0, 12);
+          await env.MINNA.put(`photo:${f.code}:${id}`, buf, { expirationTtl: TTL });
+          records.push({ id, clientId: job.cid, deviceId, name: me.name,
+            color: safeColor(me.color), ts: Date.now(), thumb, bin: 1 });
+        }));
+        let wallet;
+        if (records.length) {
+          // 送信順を保つ（Promise.allの完了順で並びが崩れないようclientIds順に並べ直す）
+          const order = new Map(jobs.map((j, i) => [j.cid, i]));
+          records.sort((a, b) => (order.get(a.clientId) ?? 0) - (order.get(b.clientId) ?? 0));
+          f.photos.push(...records);
+          await saveFilm(env, f);
+          wallet = await grantCoins(env, deviceId, 2 * records.length, "撮影", "photo", 20);
+          await notifyMany(env, f.participants.filter((x) => x.deviceId !== deviceId).map((x) => x.deviceId),
+            "photo", records.length > 1
+              ? `${me.name} が「${f.title}」で${records.length}枚撮影したよ`
+              : `${me.name} が「${f.title}」で撮影したよ`, f.code);
+        } else {
+          wallet = await loadWallet(env, deviceId);
+        }
+        const myNow = f.photos.filter((x) => x.deviceId === deviceId);
+        return json({ ok: true, added: records.length, duplicated, rejected,
+          myShots: myNow.length,
+          myTodayShots: myNow.filter((x) => jstDayKey(x.ts) === jstDayKey(Date.now())).length,
+          photoCount: f.photos.length, wallet: publicWallet(wallet) });
+      }
+
       const mAct = path.match(/^\/api\/films\/([A-Z0-9]{6,8})\/(join|photos|develop|extend|close|leave|remove|delete|update|deletePhoto)$/);
       if (mAct && req.method === "POST") {
         const f = await loadFilm(env, mAct[1]);
@@ -1233,9 +1325,17 @@ async function handle(req, env) {
         if (f.viewPerm === "owner" && f.creatorId !== deviceId) return err("主催者だけが見られます", 403);
         if (!isDeveloped(f) && f.gallery !== "none") return err("現像まで見られません", 403);
         if (!f.photos.some((ph) => ph.id === mPhoto[2])) return err("not found", 404);
-        const data = await env.MINNA.get(`photo:${f.code}:${mPhoto[2]}`);
-        if (!data) return err("not found", 404);
-        const bin = Uint8Array.from(atob(data.split(",")[1]), (c) => c.charCodeAt(0));
+        const rec = f.photos.find((ph) => ph.id === mPhoto[2]);
+        let bin;
+        if (rec && rec.bin) {
+          const buf = await env.MINNA.get(`photo:${f.code}:${mPhoto[2]}`, { type: "arrayBuffer" });
+          if (!buf) return err("not found", 404);
+          bin = new Uint8Array(buf);
+        } else {
+          const data = await env.MINNA.get(`photo:${f.code}:${mPhoto[2]}`);
+          if (!data) return err("not found", 404);
+          bin = Uint8Array.from(atob(data.split(",")[1]), (c) => c.charCodeAt(0));
+        }
         return new Response(bin, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=60", "X-Content-Type-Options": "nosniff", ...CORS } });
       }
 

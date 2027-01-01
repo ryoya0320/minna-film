@@ -1,5 +1,5 @@
-/* memory. service worker v2.3.7 */
-const CACHE = "memory-v2.3.7";
+/* memory. service worker v2.3.8 */
+const CACHE = "memory-v2.3.8";
 const ASSETS = ["./", "index.html", "admin.html", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", (e) => {
