@@ -17,19 +17,21 @@
 /* スマホ専用レイアウト（基準幅393pt・最大430px）。PC表示は考慮しない */
 :root{--ink:#111;--sub:#8e8e93;--line:#ececec;--fill:#f5f5f7;--serif:"Hiragino Mincho ProN","YuMincho","Yu Mincho",Georgia,serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{overflow-x:hidden;overscroll-behavior-y:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#ececf0;color:var(--ink);font-size:14px}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#fff;color:var(--ink);font-size:14px;display:flex;flex-direction:column;height:100vh;height:100svh}
 button{font-family:inherit}
 img,video{max-width:100%}
-#app{width:100%;max-width:430px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:#fff}
-header{display:flex;align-items:center;gap:5px;padding:calc(10px + env(safe-area-inset-top)) 16px 4px}
+#app{width:100%;max-width:430px;margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;overflow:hidden}
+header{flex:none;position:relative;z-index:20;background:#fff;display:flex;align-items:center;gap:5px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid #f0f0f2}
+body.create-mode header{display:none}
 .logo{font-family:var(--serif);font-weight:700;font-size:25px;letter-spacing:.01em;line-height:1}
 .ver{font-size:9px;color:#c7c7cc;font-weight:600;margin-left:1px}
 .sp{flex:1}
 .iconbtn{background:none;border:0;cursor:pointer;color:#aeaeb2;padding:5px;display:grid;place-items:center}
 .iconbtn svg{width:22px;height:22px}
 .back{background:none;border:0;font-size:27px;line-height:1;cursor:pointer;padding:1px 7px 5px 0;color:var(--ink);font-weight:300}
-main{flex:1;padding:6px 16px 96px;animation:fadein .3s}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff;padding:6px 16px 96px;animation:fadein .3s}
+body.create-mode main{padding-top:0}
 h2{font-size:17px;margin:5px 0 3px;font-weight:700}
 .sec{font-size:12px;color:var(--sub);font-weight:600;margin:18px 0 10px}
 .sub{color:var(--sub);font-size:12.5px;line-height:1.55}
@@ -55,13 +57,13 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 .fs{font-size:11.5px;color:var(--sub);margin-top:2px;display:flex;align-items:center;gap:3px}
 .empty{text-align:center;color:var(--sub);padding:32px 8px;line-height:1.85;font-size:13.5px}
 .empty .big{font-family:var(--serif);font-size:36px;color:var(--ink);font-weight:700}
-.bottombar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#fff 35%);z-index:30}
+.bottombar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #f0f0f2;z-index:30}
 /* 作成フロー */
-.stephead{display:flex;align-items:center;padding:2px 0 6px}
+.stephead{position:sticky;top:0;z-index:20;background:#fff;display:flex;align-items:center;margin:0 -16px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid #f0f0f2}
 .dots{display:flex;gap:6px;justify-content:center;flex:1}
 .dots i{width:6px;height:6px;border-radius:50%;background:#d9d9de}
 .dots i.on{background:var(--ink)}
-.steptitle{text-align:center;margin:18px 0 4px}
+.steptitle{text-align:center;margin:16px 0 4px}
 .steptitle .g{font-size:11.5px;color:var(--sub);font-weight:600}
 .steptitle .t{font-size:17px;font-weight:700;margin-top:4px}
 .optlist{margin-top:16px;display:flex;flex-direction:column;gap:8px}
@@ -102,7 +104,7 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 .modal{position:fixed;top:0;left:0;right:0;height:100vh;height:100svh;background:rgba(0,0,0,.45);display:none;place-items:end center;z-index:50}
 .modal.open{display:grid}
 .sheet{background:#fff;width:min(430px,100%);border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-height:92svh;overflow:auto;-webkit-overflow-scrolling:touch;position:relative;transition:transform .25s}
-.donepill{position:absolute;top:12px;right:14px;background:var(--fill);color:var(--ink);border:0;border-radius:999px;padding:7px 15px;font-weight:700;font-size:13px;cursor:pointer;z-index:1}
+.donepill{position:absolute;top:12px;right:14px;background:var(--fill);box-shadow:0 0 0 6px #fff;color:var(--ink);border:0;border-radius:999px;padding:7px 15px;font-weight:700;font-size:13px;cursor:pointer;z-index:2}
 .sheet .g{text-align:center;font-size:11.5px;color:var(--sub);font-weight:600;margin-top:10px}
 .sheet .ttl{text-align:center;font-size:17px;font-weight:700;margin-top:4px;padding:0 64px}
 #qr{display:grid;place-items:center;margin:16px 0 4px}
@@ -164,10 +166,10 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 .obdots{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
 .obdots i{width:6px;height:6px;border-radius:50%;background:#48484a}
 .obdots i.on{background:#fff}
-@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
 .bellwrap{position:relative}
 .badge-dot{position:absolute;top:1px;right:1px;min-width:16px;height:16px;border-radius:999px;background:#ff375f;color:#fff;font-size:9.5px;font-weight:800;display:grid;place-items:center;padding:0 4px}
-#offline{display:none;background:#111;color:#fff;text-align:center;font-size:11.5px;font-weight:700;padding:7px;width:min(430px,100%);margin:0 auto}
+#offline{flex:none;display:none;background:#111;color:#fff;text-align:center;font-size:11.5px;font-weight:700;padding:7px;width:min(430px,100%);margin:0 auto}
 #offline.show{display:block}
 .skel{aspect-ratio:3/4;border-radius:14px;background:linear-gradient(100deg,#f0f0f2 40%,#e4e4e8 50%,#f0f0f2 60%);background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
@@ -227,7 +229,7 @@ textarea{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px
 <div id="app">
   <header>
     <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
-    <div class="logo">memory.</div><div class="ver">v2.0.2</div>
+    <div class="logo">memory.</div><div class="ver">v2.0.3</div>
     <div class="sp"></div>
     <button class="coinpill" id="coinBtn" aria-label="コイン残高">🪙 <span id="coinBal">-</span></button>
     <span class="bellwrap"><button class="iconbtn" id="bellBtn" aria-label="通知">
@@ -294,7 +296,7 @@ textarea{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px
 <script>
 "use strict";
 const API = "https://minna-film-api.eternity-73a2e8d5.workers.dev";
-const VERSION = "2.0.1";
+const VERSION = "2.0.3";
 const FILTERS = {
   standard:{label:"ColorPlus 200", css:"none"},
   retro:{label:"Portra 400", css:"sepia(.45) saturate(1.25) contrast(1.08) brightness(1.03)"},
@@ -353,6 +355,7 @@ function remainText(ts){
   if(m>0) return `あと ${m}分 ${sec}秒`;
   return `あと ${sec}秒`;
 }
+function setCreateMode(on){ document.body.classList.toggle("create-mode",!!on); const m=$("#main"); if(m) m.scrollTop=0; }
 function setBottom(html){ const b=$("#bottombar"); if(html){b.innerHTML=html;b.style.display="block";} else b.style.display="none"; }
 const GRADS = ["linear-gradient(160deg,#b8c9d9,#7d94a8)","linear-gradient(160deg,#e5d3b8,#c2a878)","linear-gradient(160deg,#c9d6c5,#8aa384)","linear-gradient(160deg,#dcc7c7,#b08d8d)","linear-gradient(160deg,#c7cbe0,#8d94b8)","linear-gradient(160deg,#e8e0cc,#bfae8a)"];
 function coverInner(f){
@@ -644,7 +647,7 @@ function wireInstallBar(){
   };
 }
 async function renderHome(){
-  view={name:"home"}; film=null; clearInterval(countdownTimer);
+  view={name:"home"}; film=null; clearInterval(countdownTimer); setCreateMode(false);
   $("#backBtn").style.display="none";
   setBottom(`<div class="row"><button class="btn ghost" id="joinBtn">コードで参加</button>
              <button class="btn" id="createBtn">フィルムを作る</button></div>`);
@@ -691,7 +694,7 @@ async function renderHome(){
 (function(){
   let y0=null;
   document.addEventListener("touchstart",e=>{
-    if(view.name==="home" && window.scrollY<=0) y0=e.touches[0].clientY;
+    if(view.name==="home" && $("#main").scrollTop<=0) y0=e.touches[0].clientY;
   },{passive:true});
   document.addEventListener("touchmove",e=>{
     if(y0===null) return;
@@ -715,7 +718,7 @@ function draftDevelopAt(){
   return Date.now()+PERIOD_MS[draft.preset];
 }
 function renderCreate(){
-  view={name:"create"}; $("#backBtn").style.display="none"; clearInterval(countdownTimer);
+  view={name:"create"}; $("#backBtn").style.display="none"; clearInterval(countdownTimer); setCreateMode(true);
   const steps=5;
   const head=`<div class="stephead">
       <button class="back" id="stepBack" aria-label="戻る">‹</button>
@@ -944,14 +947,14 @@ function inviteSheet(){
 
 /* ---------- フィルム詳細 ---------- */
 async function openFilm(code){
-  view={name:"film",code}; $("#backBtn").style.display="block"; setBottom("");
+  view={name:"film",code}; $("#backBtn").style.display="block"; setBottom(""); setCreateMode(false);
   $("#main").innerHTML=`<div class="spin"></div>`;
   try{ film=await api(`/api/films/${code}?d=${deviceId}`); renderFilm(); }
   catch(e){ $("#main").innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
 }
 function renderFilm(){
   if(!film) return;
-  view={name:"film",code:film.code}; $("#backBtn").style.display="block";
+  view={name:"film",code:film.code}; $("#backBtn").style.display="block"; setCreateMode(false);
   const left=film.shotsPerPerson-film.myShots;
   const canShoot=film.joined && !film.developed && left>0;
   setBottom(film.developed
