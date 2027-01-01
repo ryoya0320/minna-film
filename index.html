@@ -6,6 +6,8 @@
 <title>memory | film camera</title>
 <meta name="description" content="みんなで撮って、あとで見る。使い捨てカメラのような共同撮影フィルム">
 <meta name="theme-color" id="themeColor" content="#ffffff">
+<meta name="color-scheme" content="only light">
+<style>html,body{background:#fff;color-scheme:only light}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="memory.">
@@ -25,6 +27,8 @@ img,video{max-width:100%}
 header{flex:none;position:relative;z-index:20;background:#fff;display:flex;align-items:center;gap:5px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid #f0f0f2}
 body.create-mode header{display:none}
 body.dark-top{background:#000}
+body::before{content:"";position:fixed;top:calc(-1 * env(safe-area-inset-top,0px));left:0;right:0;height:calc(env(safe-area-inset-top,0px) * 2);background:#fff;z-index:19;pointer-events:none}
+body.dark-top::before{background:#000}
 .logo{font-family:var(--serif);font-weight:700;font-size:25px;letter-spacing:.01em;line-height:1}
 .ver{font-size:9px;color:#c7c7cc;font-weight:600;margin-left:1px}
 .sp{flex:1}
@@ -152,7 +156,7 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 .spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite;margin:28px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 /* v2 */
-#splash{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#000;color:#fff;z-index:90;display:grid;place-items:center;transition:opacity .5s}
+#splash{position:fixed;top:0;bottom:0;left:0;right:0;background:#fff;color:#111;z-index:90;display:grid;place-items:center;transition:opacity .3s}
 #splash .m{font-family:var(--serif);font-size:72px;font-weight:700}
 #splash.hide{opacity:0;pointer-events:none;visibility:hidden}
 #onboard{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#000;color:#fff;z-index:80;display:none;flex-direction:column}
@@ -286,13 +290,13 @@ textarea{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px
 </head>
 <body>
 <div id="splash"><div class="m">m.</div></div>
-<script>setTimeout(function(){var s=document.getElementById("splash");if(s){s.classList.add("hide");setTimeout(function(){s.remove()},600)}},1400);</script>
+<script>setTimeout(function(){var s=document.getElementById("splash");if(s){s.classList.add("hide");setTimeout(function(){s.remove()},350)}},450);</script>
 <div id="onboard"></div>
 <div id="offline">オフラインだよ。通信が戻ったら自動で更新するね</div>
 <div id="app">
   <header>
     <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
-    <div class="logo">memory.</div><div class="ver">v2.2.1</div>
+    <div class="logo">memory.</div><div class="ver">v2.2.2</div>
     <div class="sp"></div>
     <button class="coinpill" id="coinBtn" aria-label="コイン残高"><svg class="coinic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="2.3"/><text x="12" y="16.4" text-anchor="middle" font-family="-apple-system,Hiragino Sans,sans-serif" font-size="12.5" font-weight="800" fill="currentColor">¥</text></svg> <span id="coinBal">-</span></button>
     <span class="bellwrap"><button class="iconbtn" id="bellBtn" aria-label="通知">
@@ -360,7 +364,7 @@ textarea{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px
 <script>
 "use strict";
 const API = "https://minna-film-api.eternity-73a2e8d5.workers.dev";
-const VERSION = "2.2.1";
+const VERSION = "2.2.2";
 const FILTERS = {
   none:{label:"No Filter", desc:"Original colors, no effect", css:"none"},
   portra400:{label:"Portra 400", desc:"Warm skin tones, soft contrast", css:"sepia(.45) saturate(1.25) contrast(1.08) brightness(1.03)"},
@@ -556,7 +560,8 @@ const TITLE_COLORS = ["#111111","#ff5c8a","#ff8a3d","#f5b301","#34c759","#0a84ff
 
 /* 上部（ステータスバー周辺）の色を画面に合わせる：黒画面は黒、白画面は白 */
 function setTopColor(dark){
-  const m=document.querySelector("#themeColor"); if(m) m.setAttribute("content",dark?"#000000":"#ffffff");
+  /* theme-colorは白固定。黒へ切り替えるとiOSの上部バーが数分黒いまま戻らないことがあるため、
+     黒画面の上部はページ背景（dark-top）で塗る */
   document.documentElement.style.background=dark?"#000":"#fff";
   document.body.classList.toggle("dark-top",!!dark);
 }
@@ -2448,11 +2453,17 @@ $("#backBtn").onclick=()=>{ viewToken++; renderHome(); };
 if("serviceWorker" in navigator){
   navigator.serviceWorker.register("sw.js").then(reg=>{
     reg.update().catch(()=>{});
+    let reloading=false;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(reloading || sessionStorage.getItem("mf_sw_reloaded")) return;
+      reloading=true; sessionStorage.setItem("mf_sw_reloaded","1");
+      location.reload();
+    });
     reg.addEventListener("updatefound",()=>{
       const nw=reg.installing;
       if(nw) nw.addEventListener("statechange",()=>{
         if(nw.state==="installed" && navigator.serviceWorker.controller)
-          toast("新しい版があるよ。再読み込みしてね");
+          toast("新しい版に更新するね");
       });
     });
   }).catch(()=>{});
@@ -2464,9 +2475,9 @@ updateOffline();
 (async()=>{
   setTimeout(()=>{
     const sp=$("#splash");
-    if(sp){ sp.classList.add("hide"); setTimeout(()=>sp.remove(),600); }
+    if(sp){ sp.classList.add("hide"); setTimeout(()=>sp.remove(),350); }
     if(!$("#onboard").classList.contains("open")) setTopColor(false);
-  },650);
+  },450);
   await checkSession();
   loadProfile(); loadNotifs(); loadWallet();
   const code=new URLSearchParams(location.search).get("code");
