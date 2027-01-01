@@ -387,6 +387,21 @@ main{padding:2px 18px 20px}
 .homebar .join{flex:none;justify-self:start;font-size:15px;font-weight:600;color:#6e6e73;padding:10px 2px;white-space:nowrap}
 .homebar .join svg{width:24px;height:24px}
 .homebar .plus{width:64px;height:56px;border-radius:16px;background:#000;font-size:30px;font-weight:400;justify-self:center}
+
+/* v2.2.12 コインは？の隣の余白に */
+header{flex-wrap:nowrap;gap:8px;padding:calc(16px + env(safe-area-inset-top)) 16px 16px}
+.logo{order:1;font-size:34px}
+header .sp{order:2}
+.coinpill{order:3;position:static;margin:0;padding:7px 10px;font-size:13px}
+.coinpill .coinic{width:16px;height:16px}
+.helpbtn{order:4}.gearbtn{order:5}
+.helpbtn,.gearbtn{width:48px;height:48px}
+.helpbtn{font-size:21px}
+.gearbtn svg{width:25px;height:25px}
+.ver{position:absolute;left:18px;top:calc(58px + env(safe-area-inset-top));flex-basis:auto;height:auto}
+.bellwrap{position:absolute;top:calc(6px + env(safe-area-inset-top));right:10px;order:6}
+.bellbtn{width:24px;height:24px;background:transparent;color:#55565a}
+.bellbtn svg{width:17px;height:17px}
 </style>
 </head>
 <body>
@@ -397,7 +412,7 @@ main{padding:2px 18px 20px}
 <div id="app">
   <header>
     <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
-    <div class="logo">memory.</div><div class="ver">v2.2.11</div>
+    <div class="logo">memory.</div><div class="ver">v2.2.12</div>
     <div class="sp"></div>
     <button class="coinpill" id="coinBtn" aria-label="コイン残高"><svg class="coinic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="12" y="16.4" text-anchor="middle" font-family="-apple-system,Hiragino Sans,sans-serif" font-size="12.5" font-weight="800" fill="currentColor">¥</text></svg> <span id="coinBal">-</span></button>
     <span class="bellwrap"><button class="bellbtn" id="bellBtn" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></button><span class="badge-dot" id="bellBadge" style="display:none">0</span></span>
@@ -461,7 +476,7 @@ main{padding:2px 18px 20px}
 <script>
 "use strict";
 const API = "https://minna-film-api.eternity-73a2e8d5.workers.dev";
-const VERSION = "2.2.11";
+const VERSION = "2.2.12";
 const FILTERS = {
   none:{label:"No Filter", desc:"Original colors, no effect", css:"none"},
   portra400:{label:"Portra 400", desc:"Warm skin tones, soft contrast", css:"sepia(.45) saturate(1.25) contrast(1.08) brightness(1.03)"},
