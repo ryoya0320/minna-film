@@ -134,6 +134,20 @@ function shotsCost(s) { s = Math.round(s); return s <= 10 ? 0 : Math.floor(s * 1
 function filmCost(shotsPerPerson, maxPeople) {
   return shotsCost(shotsPerPerson) + peopleCost(maxPeople || 2);
 }
+// パッケージ価格（本家スクショで確定。設定が一致する場合のみ適用）
+const PACKAGES = {
+  trip:       { people: 5,   shots: 20,  dailyLimit: 5,    price: 200 },
+  friends:    { people: 5,   shots: 50,  dailyLimit: 3,    price: 500 },
+  graduation: { people: 20,  shots: 10,  dailyLimit: null, price: 600 },
+  couple:     { people: 2,   shots: 365, dailyLimit: 1,    price: 3600 },
+  wedding:    { people: 100, shots: 5,   dailyLimit: null, price: 6500 },
+};
+function packageCost(packageId, shotsPerPerson, maxPeople, dailyLimit) {
+  const pk = PACKAGES[packageId];
+  if (!pk) return null;
+  if (pk.people !== maxPeople || pk.shots !== shotsPerPerson || pk.dailyLimit !== dailyLimit) return null;
+  return pk.price;
+}
 const FILTER_IDS = ["none","portra400","pro400h","800t","ektar100","superia400","trix400","ultramax400","c200","hp5plus",
   "standard","retro","mono","warm","cool","fade"];
 async function loadWallet(env, deviceId) {
@@ -459,7 +473,7 @@ async function handle(req, env) {
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return new Response(bytes, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=604800", ...CORS } });
       }
-      if (path === "/" || path === "/api/health") return json({ ok: true, app: "memory", version: "2.2.4" });
+      if (path === "/" || path === "/api/health") return json({ ok: true, app: "memory", version: "2.3.0" });
 
       if (path === "/api/wallet" && req.method === "GET") {
         const deviceId = url.searchParams.get("d") || "";
@@ -982,7 +996,8 @@ async function handle(req, env) {
         const dailyLimit = [1, 3, 5, 10].includes(Number(b.dailyLimit)) ? Number(b.dailyLimit) : null;
         const developAt = Math.min(now + 2 * 365 * 86400000,
           Math.max(now + 60 * 1000, Number(b.developAt) || now + 86400000));
-        const cost = filmCost(shotsPerPerson, maxPeople);
+        const pkgCost = packageCost(b.packageId, shotsPerPerson, maxPeople, dailyLimit);
+        const cost = pkgCost !== null ? pkgCost : filmCost(shotsPerPerson, maxPeople);
         const wallet = await loadWallet(env, b.deviceId);
         if (wallet.balance < cost) {
           return json({ ok: false, error: `コインが足りません（必要 ${cost} / 残高 ${wallet.balance}）`,
