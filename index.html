@@ -295,6 +295,35 @@ main{animation:none;padding-bottom:148px}
 .cover{aspect-ratio:3/3.55}
 .bottombar{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .sheet,.darksheet{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+
+/* v2.2.7 本家ホーム比率：大きなロゴ/空ボックス、浮く下部バー、シャープ描画 */
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+header{display:block;background:#fff;padding:calc(16px + env(safe-area-inset-top)) 20px 8px;border-bottom:0}
+.headrow{display:flex;align-items:center;gap:10px}
+.logo{font-size:43px;font-weight:800;letter-spacing:-.025em;line-height:1;color:#111}
+.ver{align-self:flex-end;margin:0 0 7px 2px;font-size:10px;color:#c7c7cc;font-weight:700}
+.helpbtn,.gearbtn{width:54px;height:54px;border-radius:50%;background:#f2f2f4;border:0;color:#8e8e93;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.helpbtn{font-size:25px;font-weight:700}
+.gearbtn svg{width:29px;height:29px}
+.utilityrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.coinpill{padding:7px 13px;font-size:14px;font-weight:800;background:#f2f2f4}
+.coinpill .coinic{width:18px;height:18px}
+.bellwrap{display:inline-grid}
+.bellbtn{width:38px;height:38px;border-radius:50%;background:#f2f2f4;border:0;color:#55565a;display:grid;place-items:center;cursor:pointer;padding:0}
+.bellbtn svg{width:21px;height:21px}
+main{animation:none;padding:8px 20px 205px}
+.sec{font-size:14.5px;color:#8e8e93;font-weight:600;margin:24px 0 12px}
+.emptybox{background:#f4f4f6;border-radius:8px;min-height:min(345px,40dvh);padding:36px 24px;display:grid;place-items:center}
+.emptybox .filmstrip{width:72px;height:72px;color:#c2c2c7;display:block;margin:0 auto}
+.emptybox .et{margin-top:20px;font-size:14.5px;color:#8e8e93;font-weight:500}
+.samplecard .cover{aspect-ratio:1/1.06;border-radius:4px}
+.samplecard .ft{text-align:center;color:#8e8e93;font-weight:600;font-size:14.5px;margin-top:10px}
+.samplecard .fs{text-align:center;color:#aeaeb2;font-size:12.5px;justify-content:center;margin-top:3px}
+.bottombar{background:transparent;border-top:0;padding:14px 18px calc(30px + env(safe-area-inset-bottom))}
+.homebar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:#fff;border:1px solid #ececf0;border-radius:28px;padding:10px 12px;box-shadow:0 10px 34px rgba(0,0,0,.13)}
+.homebar .join{justify-self:start;display:flex;align-items:center;gap:9px;background:none;border:0;font-weight:700;font-size:15.5px;color:#111;cursor:pointer;padding:12px 4px 12px 10px;white-space:nowrap}
+.homebar .join svg{width:24px;height:24px;flex:none}
+.homebar .plus{width:66px;height:58px;border-radius:17px;background:#111;color:#fff;border:0;font-size:34px;font-weight:300;line-height:1;cursor:pointer}
 </style>
 </head>
 <body>
@@ -304,17 +333,17 @@ main{animation:none;padding-bottom:148px}
 <div id="offline">オフラインだよ。通信が戻ったら自動で更新するね</div>
 <div id="app">
   <header>
-    <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
-    <div class="logo">memory.</div><div class="ver">v2.2.6</div>
-    <div class="sp"></div>
-    <button class="coinpill" id="coinBtn" aria-label="コイン残高"><svg class="coinic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="2.3"/><text x="12" y="16.4" text-anchor="middle" font-family="-apple-system,Hiragino Sans,sans-serif" font-size="12.5" font-weight="800" fill="currentColor">¥</text></svg> <span id="coinBal">-</span></button>
-    <span class="bellwrap"><button class="iconbtn" id="bellBtn" aria-label="通知">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
-    </button><span class="badge-dot" id="bellBadge" style="display:none">0</span></span>
-    <button class="helpbtn" id="helpBtn" aria-label="使い方">?</button>
-    <button class="iconbtn" id="gearBtn" aria-label="設定">
-      <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
-    </button>
+    <div class="headrow">
+      <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
+      <div class="logo">memory.</div><div class="ver">v2.2.7</div>
+      <div class="sp"></div>
+      <button class="helpbtn" id="helpBtn" aria-label="使い方">?</button>
+      <button class="gearbtn" id="gearBtn" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
+    </div>
+    <div class="utilityrow">
+      <button class="coinpill" id="coinBtn" aria-label="コイン残高"><svg class="coinic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="12" y="16.4" text-anchor="middle" font-family="-apple-system,Hiragino Sans,sans-serif" font-size="12.5" font-weight="800" fill="currentColor">¥</text></svg> <span id="coinBal">-</span></button>
+      <span class="bellwrap"><button class="bellbtn" id="bellBtn" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></button><span class="badge-dot" id="bellBadge" style="display:none">0</span></span>
+    </div>
   </header>
   <main id="main"></main>
 </div>
@@ -373,7 +402,7 @@ main{animation:none;padding-bottom:148px}
 <script>
 "use strict";
 const API = "https://minna-film-api.eternity-73a2e8d5.workers.dev";
-const VERSION = "2.2.6";
+const VERSION = "2.2.7";
 const FILTERS = {
   none:{label:"No Filter", desc:"Original colors, no effect", css:"none"},
   portra400:{label:"Portra 400", desc:"Warm skin tones, soft contrast", css:"sepia(.45) saturate(1.25) contrast(1.08) brightness(1.03)"},
@@ -399,6 +428,7 @@ const GALLERY = {lock:"完全ロック", blur:"ぼかし", none:"制限なし"};
 const galleryOf = g => GALLERY[g] || "完全ロック";
 const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const FILMSTRIP = `<svg class="filmstrip" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="10" y="6" width="44" height="52" rx="3"/><path d="M20 6v52M44 6v52M10 19h10M10 32h10M10 45h10M44 19h10M44 32h10M44 45h10M20 19h24M20 45h24"/></svg>`;
 const CLOCK = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
 const COIN = `<svg class="coinic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="2.3"/><text x="12" y="16.4" text-anchor="middle" font-family="-apple-system,Hiragino Sans,sans-serif" font-size="12.5" font-weight="800" fill="currentColor">¥</text></svg>`;
 
@@ -1508,8 +1538,8 @@ async function renderHome(){
   view={name:"home"}; film=null; clearInterval(countdownTimer); setCreateMode(false); setTopColor(false);
   $("#backBtn").style.display="none";
   setBottom(`<div class="homebar">
-    <button class="join" id="joinBtn"><span aria-hidden="true">⌗</span> フィルムに参加</button>
-    <button class="plus" id="createBtn" aria-label="フィルムを作成">+</button></div>`);
+    <button class="join" id="joinBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg> フィルムに参加</button>
+    <button class="plus" id="createBtn" aria-label="フィルムを作成">+</button><div></div></div>`);
   $("#createBtn").onclick=()=>ensureName(()=>{ createStep=0; draft.createKey=null; renderCreate(); });
   $("#joinBtn").onclick=()=>ensureName(()=>joinSheet(""));
   loadWallet(); loadNotifs(); if(account) syncMyFilms().then(changed=>{ if(changed && view.name==="home" && token===viewToken) renderHome(); });
@@ -1519,7 +1549,7 @@ async function renderHome(){
   wireInstallBar(); wireAccountBar();
   if(!myCodes.length){
     $("#list").innerHTML=`<div id="omiSlot"></div>
-      <div class="sec">撮影中</div><div class="emptybox"><div>🎞<br><br>アクティブなフィルムがありません</div></div>
+      <div class="sec">撮影中</div><div class="emptybox"><div>${FILMSTRIP}<div class="et">アクティブなフィルムがありません</div></div></div>
       <div class="sec">アルバム</div>${sampleAlbumHtml()}`;
     wireSampleAlbum(); loadOmikujiBanner();
     return;
@@ -1547,7 +1577,7 @@ async function renderHome(){
     </div>`;
   $("#list").innerHTML=`<div id="omiSlot"></div>`+
     (failedCount?`<p class="hint" style="color:#c0392b;font-weight:700">${failedCount}件のフィルムを読み込めなかったよ</p><button class="btn ghost small" onclick="renderHome()">もう一度読み込む</button>`:"")+
-    `<div class="sec">撮影中</div>`+(shooting.length?`<div class="cards">${shooting.map(card).join("")}</div>`:`<div class="emptybox"><div>🎞<br><br>アクティブなフィルムがありません</div></div>`)+
+    `<div class="sec">撮影中</div>`+(shooting.length?`<div class="cards">${shooting.map(card).join("")}</div>`:`<div class="emptybox"><div>${FILMSTRIP}<div class="et">アクティブなフィルムがありません</div></div></div>`)+
     `<div class="sec">アルバム</div>`+(album.length?`<div class="cards">${album.map(card).join("")}</div>`:sampleAlbumHtml());
   document.querySelectorAll(".fcard").forEach(el=>el.onclick=()=>openFilm(el.dataset.code));
   wireSampleAlbum(); loadOmikujiBanner();
