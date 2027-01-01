@@ -464,6 +464,31 @@ header .sp{order:2}
 .bellwrap{position:absolute;top:calc(6px + env(safe-area-inset-top));right:10px;order:6}
 .bellbtn{width:24px;height:24px;background:transparent;color:#55565a}
 .bellbtn svg{width:17px;height:17px}
+
+/* v2.3.5 ヘッダーずれ修正：ベルを通常の並びに入れ、戻る矢印がある詳細画面は一段コンパクトに（393px・残高6桁でも収まる） */
+header{gap:4px;padding:calc(14px + env(safe-area-inset-top)) 13px 14px}
+.logo{font-size:29px}
+.bellwrap{order:3;position:relative;top:auto;right:auto;flex:none}
+.bellbtn{width:33px;height:33px;background:#f2f2f4;color:#55565a}
+.bellbtn svg{width:17px;height:17px}
+.coinpill{order:4;padding:7px 8px;font-size:12px;gap:3px}
+.coinpill .coinic{width:15px;height:15px}
+.helpbtn{order:5}.gearbtn{order:6}
+.helpbtn,.gearbtn{width:42px;height:42px}
+.helpbtn{font-size:20px}
+.gearbtn svg{width:22px;height:22px}
+.ver{left:15px;top:calc(50px + env(safe-area-inset-top))}
+header.hasback{gap:4px;padding:calc(12px + env(safe-area-inset-top)) 12px 12px}
+header.hasback .back{flex:none;padding:1px 2px 5px 0}
+header.hasback .logo{font-size:27px}
+header.hasback .bellbtn{width:31px;height:31px}
+header.hasback .bellbtn svg{width:16px;height:16px}
+header.hasback .coinpill{padding:6px 8px;font-size:12px}
+header.hasback .coinpill .coinic{width:14px;height:14px}
+header.hasback .helpbtn,header.hasback .gearbtn{width:38px;height:38px}
+header.hasback .helpbtn{font-size:18px}
+header.hasback .gearbtn svg{width:21px;height:21px}
+header.hasback .ver{left:38px;top:calc(45px + env(safe-area-inset-top))}
 </style>
 </head>
 <body>
@@ -475,7 +500,7 @@ header .sp{order:2}
 <div id="app">
   <header>
     <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
-    <div class="logo">memory.</div><div class="ver">v2.3.4</div>
+    <div class="logo">memory.</div><div class="ver">v2.3.5</div>
     <div class="sp"></div>
     <button class="coinpill" id="coinBtn" aria-label="コイン残高"><svg class="coinic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="12" y="16.4" text-anchor="middle" font-family="-apple-system,Hiragino Sans,sans-serif" font-size="12.5" font-weight="800" fill="currentColor">¥</text></svg> <span id="coinBal">-</span></button>
     <span class="bellwrap"><button class="bellbtn" id="bellBtn" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></button><span class="badge-dot" id="bellBadge" style="display:none">0</span></span>
@@ -539,7 +564,7 @@ header .sp{order:2}
 <script>
 "use strict";
 const API = "https://minna-film-api.eternity-73a2e8d5.workers.dev";
-const VERSION = "2.3.4";
+const VERSION = "2.3.5";
 const FILTERS = {
   none:{label:"No Filter", desc:"Original colors, no effect", css:"none"},
   portra400:{label:"Portra 400", desc:"Warm skin tones, soft contrast", css:"sepia(.45) saturate(1.25) contrast(1.08) brightness(1.03)"},
@@ -1757,7 +1782,7 @@ async function renderHome(){
   if(!account){ showAuthGate(pendingJoinCode ? "register" : "login"); return; }
   const token=++viewToken;
   view={name:"home"}; film=null; clearInterval(countdownTimer); setCreateMode(false); setTopColor(false);
-  $("#backBtn").style.display="none";
+  $("#backBtn").style.display="none"; document.querySelector("header").classList.remove("hasback");
   setBottom(`<div class="homebar">
     <button class="join" id="joinBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg> フィルムに参加</button>
     <button class="plus" id="createBtn" aria-label="フィルムを作成">+</button></div>`);
@@ -1904,7 +1929,7 @@ function packageSheet(){
   render();
 }
 function renderCreate(){
-  view={name:"create"}; $("#backBtn").style.display="none"; clearInterval(countdownTimer); setCreateMode(true); setTopColor(false);
+  view={name:"create"}; $("#backBtn").style.display="none"; document.querySelector("header").classList.remove("hasback"); clearInterval(countdownTimer); setCreateMode(true); setTopColor(false);
   const head=`<div class="stephead">
       ${createStep===0?'<span style="width:54px"></span>':'<button class="roundbtn" id="stepBack" aria-label="戻る">‹</button>'}
       <div class="dots">${Array.from({length:7},(_,i)=>`<i class="${i<=createStep?"on":""}"></i>`).join("")}</div>
@@ -2248,7 +2273,7 @@ function inviteSheet(){
 /* ---------- フィルム詳細 ---------- */
 async function openFilm(code){
   const token=++viewToken;
-  view={name:"film",code}; $("#backBtn").style.display="block"; setBottom(""); setCreateMode(false); setTopColor(false);
+  view={name:"film",code}; $("#backBtn").style.display="block"; document.querySelector("header").classList.add("hasback"); setBottom(""); setCreateMode(false); setTopColor(false);
   $("#main").innerHTML=`<div class="spin"></div>`;
   try{
     const f=normalizeFilm(await api(`/api/films/${encodeURIComponent(code)}?d=${encodeURIComponent(deviceId)}`));
@@ -2263,7 +2288,7 @@ async function openFilm(code){
 }
 function renderFilm(){
   if(!film) return;
-  view={name:"film",code:film.code}; $("#backBtn").style.display="block"; setCreateMode(false);
+  view={name:"film",code:film.code}; $("#backBtn").style.display="block"; document.querySelector("header").classList.add("hasback"); setCreateMode(false);
   const left=film.shotsPerPerson-film.myShots;
   const dailyLeft=film.dailyLimit?film.dailyLimit-(film.myTodayShots||0):Infinity;
   const canShoot=film.joined && !film.developed && left>0 && dailyLeft>0;
