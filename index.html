@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>memory | film camera</title>
 <meta name="description" content="みんなで撮って、あとで見る。使い捨てカメラのような共同撮影フィルム">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" id="themeColor" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="memory.">
@@ -24,13 +24,14 @@ img,video{max-width:100%}
 #app{width:100%;max-width:430px;margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;overflow:hidden}
 header{flex:none;position:relative;z-index:20;background:#fff;display:flex;align-items:center;gap:5px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid #f0f0f2}
 body.create-mode header{display:none}
+body.dark-top{background:#000}
 .logo{font-family:var(--serif);font-weight:700;font-size:25px;letter-spacing:.01em;line-height:1}
 .ver{font-size:9px;color:#c7c7cc;font-weight:600;margin-left:1px}
 .sp{flex:1}
 .iconbtn{background:none;border:0;cursor:pointer;color:#aeaeb2;padding:5px;display:grid;place-items:center}
 .iconbtn svg{width:22px;height:22px}
 .back{background:none;border:0;font-size:27px;line-height:1;cursor:pointer;padding:1px 7px 5px 0;color:var(--ink);font-weight:300}
-main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff;padding:6px 16px 84px;animation:fadein .3s}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff;padding:6px 16px 122px;animation:fadein .3s}
 body.create-mode main{padding-top:0}
 h2{font-size:17px;margin:5px 0 3px;font-weight:700}
 .sec{font-size:12px;color:var(--sub);font-weight:600;margin:18px 0 10px}
@@ -57,7 +58,7 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 .fs{font-size:11.5px;color:var(--sub);margin-top:2px;display:flex;align-items:center;gap:3px}
 .empty{text-align:center;color:var(--sub);padding:20px 8px;line-height:1.85;font-size:13.5px}
 .empty .big{font-family:var(--serif);font-size:36px;color:var(--ink);font-weight:700}
-.bottombar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);padding:9px 16px calc(9px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #f0f0f2;z-index:30}
+.bottombar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);padding:10px 16px calc(22px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #f0f0f2;z-index:30}
 /* 作成フロー */
 .stephead{position:sticky;top:0;z-index:20;background:#fff;display:flex;align-items:center;margin:0 -16px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid #f0f0f2}
 .dots{display:flex;gap:6px;justify-content:center;flex:1}
@@ -103,7 +104,7 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 /* シート */
 .modal{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;background:rgba(0,0,0,.45);display:none;place-items:end center;z-index:50}
 .modal.open{display:grid}
-.sheet{background:#fff;width:min(430px,100%);border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-height:92svh;overflow:auto;-webkit-overflow-scrolling:touch;position:relative;transition:transform .25s}
+.sheet{background:#fff;width:min(430px,100%);border-radius:24px 24px 0 0;padding:10px 18px calc(30px + env(safe-area-inset-bottom));max-height:92svh;overflow:auto;-webkit-overflow-scrolling:touch;position:relative;transition:transform .25s}
 .donepill{position:absolute;top:12px;right:14px;background:var(--fill);box-shadow:0 0 0 6px #fff;color:var(--ink);border:0;border-radius:999px;padding:7px 15px;font-weight:700;font-size:13px;cursor:pointer;z-index:2}
 .sheet .g{text-align:center;font-size:11.5px;color:var(--sub);font-weight:600;margin-top:10px}
 .sheet .ttl{text-align:center;font-size:17px;font-weight:700;margin-top:4px;padding:0 64px}
@@ -120,7 +121,7 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 .histrow .d{color:var(--sub);font-size:10.5px;margin-top:2px}
 .histrow .amt{font-weight:800;flex:none}
 .hint{font-size:11.5px;color:var(--sub);line-height:1.55;margin-top:8px;text-align:center}
-#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:min(88vw,380px);text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(122px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:min(88vw,380px);text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
 /* カメラ */
 #camview{position:fixed;top:0;height:100vh;height:100lvh;max-height:100lvh;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#000;z-index:40;display:none;flex-direction:column}
@@ -133,7 +134,7 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 .camtitle{flex:1;text-align:center;min-width:0;padding-top:3px}
 .camtitle .t{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .camtitle .r{font-size:10.5px;opacity:.85;margin-top:1px}
-.cambottom{padding:12px 20px calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;background:#000;color:#fff}
+.cambottom{padding:12px 20px calc(28px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;background:#000;color:#fff}
 #shutter{width:66px;height:66px;border-radius:50%;border:4px solid #fff;background:transparent;cursor:pointer;flex:none;padding:4px}
 #shutter i{display:block;width:100%;height:100%;border-radius:50%;background:#fff}
 #shutter:active i{transform:scale(.9)}
@@ -142,7 +143,7 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 #lightbox{position:fixed;top:0;height:100vh;height:100lvh;max-height:100lvh;left:50%;transform:translateX(-50%);width:min(430px,100%);background:rgba(0,0,0,.96);z-index:55;display:none;flex-direction:column}
 #lightbox.open{display:flex}
 #lbimg{flex:1;object-fit:contain;width:100%;min-height:0}
-.lbbar{padding:12px 14px calc(12px + env(safe-area-inset-bottom));color:#fff;display:flex;gap:8px;align-items:center}
+.lbbar{padding:12px 14px calc(26px + env(safe-area-inset-bottom));color:#fff;display:flex;gap:8px;align-items:center}
 .lbbtn{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:9px 14px;font-weight:700;font-size:13.5px;cursor:pointer;flex:none}
 #developfx{position:fixed;top:0;height:100vh;height:100lvh;max-height:100lvh;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#000;z-index:70;display:none;place-items:center;color:#fff;text-align:center}
 #developfx.open{display:grid}
@@ -156,14 +157,14 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 #splash.hide{opacity:0;pointer-events:none;visibility:hidden}
 #onboard{position:fixed;top:0;height:100vh;height:100lvh;max-height:100lvh;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#000;color:#fff;z-index:80;display:none;flex-direction:column}
 #onboard.open{display:flex}
-.obslide{flex:1;min-height:0;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 24px 6px;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:fadein .45s}
+.obslide{flex:1;min-height:0;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 24px 2px;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:fadein .45s}
 .obinner{margin:auto 0}
 .oblabel{font-size:10.5px;letter-spacing:.3em;color:#aeaeb2;font-weight:700;text-align:center}
-.obhead{font-family:var(--serif);font-size:25px;font-weight:700;text-align:center;line-height:1.35;margin-top:10px}
-.obsub{text-align:center;color:#c7c7cc;font-size:13px;line-height:1.65;margin-top:12px}
-.obmock{margin:18px auto 0;width:min(196px,52vw,25svh);aspect-ratio:3/4.4;border-radius:26px;background:#fff;color:var(--ink);padding:16px;box-shadow:0 24px 60px rgba(255,255,255,.14);overflow:hidden;flex:none}
-.obfoot{flex:none;padding:10px 22px calc(16px + env(safe-area-inset-bottom))}
-.obdots{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+.obhead{font-family:var(--serif);font-size:24px;font-weight:700;text-align:center;line-height:1.32;margin-top:8px}
+.obsub{text-align:center;color:#c7c7cc;font-size:13px;line-height:1.6;margin-top:10px}
+.obmock{margin:14px auto 0;width:min(176px,47vw,21.5svh);aspect-ratio:3/4.4;border-radius:26px;background:#fff;color:var(--ink);padding:16px;box-shadow:0 24px 60px rgba(255,255,255,.14);overflow:hidden;flex:none}
+.obfoot{flex:none;padding:8px 22px calc(30px + env(safe-area-inset-bottom))}
+.obdots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
 .obdots i{width:6px;height:6px;border-radius:50%;background:#48484a}
 .obdots i.on{background:#fff}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
@@ -229,7 +230,7 @@ textarea{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px
 <div id="app">
   <header>
     <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
-    <div class="logo">memory.</div><div class="ver">v2.0.4</div>
+    <div class="logo">memory.</div><div class="ver">v2.0.5</div>
     <div class="sp"></div>
     <button class="coinpill" id="coinBtn" aria-label="コイン残高">🪙 <span id="coinBal">-</span></button>
     <span class="bellwrap"><button class="iconbtn" id="bellBtn" aria-label="通知">
@@ -296,7 +297,7 @@ textarea{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px
 <script>
 "use strict";
 const API = "https://minna-film-api.eternity-73a2e8d5.workers.dev";
-const VERSION = "2.0.4";
+const VERSION = "2.0.5";
 const FILTERS = {
   standard:{label:"ColorPlus 200", css:"none"},
   retro:{label:"Portra 400", css:"sepia(.45) saturate(1.25) contrast(1.08) brightness(1.03)"},
@@ -327,6 +328,12 @@ let profile = {notifOn:true, analytics:true};
 let notifUnread = 0;
 const TITLE_COLORS = ["#111111","#ff5c8a","#ff8a3d","#f5b301","#34c759","#0a84ff","#7d5cff","#ff375f"];
 
+/* 上部（ステータスバー周辺）の色を画面に合わせる：黒画面は黒、白画面は白 */
+function setTopColor(dark){
+  const m=document.querySelector("#themeColor"); if(m) m.setAttribute("content",dark?"#000000":"#ffffff");
+  document.documentElement.style.background=dark?"#000":"#fff";
+  document.body.classList.toggle("dark-top",!!dark);
+}
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2600); }
 function saveCodes(){ localStorage.setItem("mf_codes", JSON.stringify(myCodes)); }
 function remember(code){ if(!myCodes.includes(code)){ myCodes.unshift(code); saveCodes(); } }
@@ -558,7 +565,7 @@ const OB_SLIDES=[
 let obStep=0;
 function showOnboarding(replay){
   obStep=0;
-  const ob=$("#onboard"); ob.classList.add("open");
+  const ob=$("#onboard"); ob.classList.add("open"); setTopColor(true);
   const render=()=>{
     const sl=OB_SLIDES[obStep], last=obStep===OB_SLIDES.length-1;
     ob.innerHTML=`
@@ -583,7 +590,7 @@ function showOnboarding(replay){
         ${last?"":'<button class="btn" id="obSkip" style="background:none;color:#aeaeb2;margin-top:4px;padding:10px">スキップ</button>'}
       </div>`;
     const finish=()=>{
-      ob.classList.remove("open");
+      ob.classList.remove("open"); setTopColor(false);
       localStorage.setItem("mf_onboarded","1");
       if(!myName) askName();
     };
@@ -595,8 +602,9 @@ function showOnboarding(replay){
 function ensureName(then){ if(myName) then(); else askName(then); }
 
 /* ---------- コイン ---------- */
-// 本家は参加人数に応じて100円刻み（100〜7,500円）。コインも人数×100。
-function filmCostJS(people){ return Math.min(7500, Math.max(200, Math.round(people)*100)); }
+// 本家は参加人数連動（100〜7,500円）だが、ユーザーの希望で合計撮影枚数連動に変更。
+// 価格＝参加人数×1人あたり枚数×10コイン（下限200・上限7,500）
+function filmCostJS(people,shots){ return Math.min(7500, Math.max(200, Math.round(people)*Math.round(shots)*10)); }
 function updateCoinPill(){ $("#coinBal").textContent=wallet?wallet.balance.toLocaleString():"-"; }
 async function loadWallet(){
   try{ const r=await api(`/api/wallet?d=${deviceId}`); wallet=r.wallet; updateCoinPill(); }
@@ -612,7 +620,7 @@ function walletSheet(){
   openSheet(`<button class="donepill" id="sheetDone">完了</button>
     <div class="g">コイン残高</div>
     <div class="walletbal">🪙 ${wallet?wallet.balance.toLocaleString():"-"}</div>
-    <p class="hint">フィルムを作るのにコインがかかるよ。<br>現金では買えない。毎日ログインして貯めよう。</p>
+    <p class="hint">フィルムの価格は合計撮影枚数で決まるよ（人数×枚数/人×10コイン、下限200・上限7,500）。<br>現金では買えない。毎日ログインして貯めよう。</p>
     <div class="sec">コインの貯め方</div>
     <div>
       <div class="earnrow"><span>初回ボーナス</span><span class="v">+200</span></div>
@@ -747,17 +755,17 @@ function renderCreate(){
   } else if(createStep===2){
     const numChips=(vals,cur)=>vals.map(v=>`<button class="chip ${cur===v?"on":""}" data-v="${v}">${v}</button>`).join("");
     body=`<div class="steptitle"><div class="g">参加人数・枚数</div><div class="t">みんなで何枚撮る？</div></div>
-      <label class="fl">参加人数（2〜100人）・価格は人数で決まる</label>
+      <label class="fl">参加人数（2〜100人）</label>
       <div class="numgrid" id="cPeopleChips">${numChips([2,3,5,10,15,20,30,50,75,100],draft.people)}</div>
       <div style="height:10px"></div><input type="number" id="cPeople" min="2" max="100" value="${draft.people}">
-      <label class="fl">枚数 / 人（1〜100枚）</label>
+      <label class="fl">枚数 / 人（1〜100枚）・価格は合計枚数で決まる</label>
       <div class="numgrid" id="cShotsChips">${numChips([1,3,5,10,15,20,24,36,50,100],draft.shots)}</div>
       <div style="height:10px"></div><input type="number" id="cShots" min="1" max="100" value="${draft.shots}">
       <label class="fl">撮影中のギャラリー</label>
       <div class="chips" id="cGallery">${Object.entries(GALLERY).map(([v,l])=>`<button class="chip ${draft.gallery===v?"on":""}" data-v="${v}">${l}</button>`).join("")}</div>
       <p class="hint" style="text-align:left">ロック＝現像まで一切見えない／ぼかし＝ぼんやりだけ見える／制限なし＝すぐ見える</p>
       <div class="setrow"><span>カメラロールから追加<div class="sub2">オフにするとカメラ撮影のみ</div></span>${switchHtml("cAllowUpload",draft.allowUpload)}</div>
-      <div class="kv" style="border:0"><span class="k">必要コイン（人数×100）</span><span class="v" id="cCostNow">🪙 ${filmCostJS(draft.people).toLocaleString()}</span></div>`;
+      <div class="kv" style="border:0"><span class="k">必要コイン（合計枚数×10）</span><span class="v" id="cCostNow">🪙 ${filmCostJS(draft.people,draft.shots).toLocaleString()}</span></div>`;
     bottom=`<button class="btn" id="stepNext">次へ</button>`;
   } else if(createStep===3){
     const idx=FILTER_ORDER.indexOf(draft.filter);
@@ -774,7 +782,7 @@ function renderCreate(){
     bottom=`<button class="btn" id="stepNext">このフィルターにする</button>`;
   } else {
     const dev=draftDevelopAt();
-    const cost=filmCostJS(draft.people);
+    const cost=filmCostJS(draft.people,draft.shots);
     if(!wallet) loadWallet().then(()=>{ if(view.name==="create"&&createStep===4) renderCreate(); });
     body=`<div class="bigcover">${draft.coverDataUrl?`<img src="${draft.coverDataUrl}" alt="">`:`<div style="position:absolute;inset:0;background:linear-gradient(160deg,${draft.titleColor}33,${draft.titleColor}88)"></div><div class="init">${esc((draft.title||"m").trim()[0]||"m")}</div>`}</div>
       <div style="margin-top:10px">
@@ -785,7 +793,7 @@ function renderCreate(){
         <div class="kv"><span class="k">枚数 / 人</span><span class="v">${draft.shots}枚</span></div>
         <div class="kv"><span class="k">ギャラリー</span><span class="v">${GALLERY[draft.gallery]}</span></div>
         <div class="kv"><span class="k">カメラロール追加</span><span class="v">${draft.allowUpload?"許可":"禁止（撮影のみ）"}</span></div>
-        <div class="kv"><span class="k">必要コイン</span><span class="v">🪙 ${cost.toLocaleString()}</span></div>
+        <div class="kv"><span class="k">必要コイン（合計${(draft.people*draft.shots).toLocaleString()}枚×10）</span><span class="v">🪙 ${cost.toLocaleString()}</span></div>
         <div class="kv"><span class="k">コイン残高</span><span class="v">🪙 ${wallet?wallet.balance.toLocaleString():"…"}</span></div>
       </div>
       ${wallet&&wallet.balance<cost?`<p class="hint" style="color:#c0392b;font-weight:700">コインがあと ${(cost-wallet.balance).toLocaleString()} 足りないよ。毎日ログインして貯めよう。</p>`:""}`;
@@ -854,9 +862,13 @@ function renderCreate(){
     });};
     wire("#cPeopleChips","#cPeople"); wire("#cShotsChips","#cShots");
     const updCost=()=>{ const el=$("#cCostNow");
-      if(el) el.textContent="🪙 "+filmCostJS(Math.min(100,Math.max(2,Number($("#cPeople").value)||10))).toLocaleString(); };
+      const p=Math.min(100,Math.max(2,Number($("#cPeople").value)||10));
+      const sh=Math.min(100,Math.max(1,Number($("#cShots").value)||10));
+      if(el) el.textContent="🪙 "+filmCostJS(p,sh).toLocaleString(); };
     $("#cPeople").addEventListener("input",updCost);
+    $("#cShots").addEventListener("input",updCost);
     $("#cPeopleChips").querySelectorAll(".chip").forEach(ch=>ch.addEventListener("click",updCost));
+    $("#cShotsChips").querySelectorAll(".chip").forEach(ch=>ch.addEventListener("click",updCost));
     $("#cGallery").querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
       draft.gallery=ch.dataset.v;
       $("#cGallery").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===ch));
@@ -1125,10 +1137,10 @@ function manageSheet(){
   };
 }
 function developFx(){
-  const fx=$("#developfx"); fx.classList.add("open");
+  const fx=$("#developfx"); fx.classList.add("open"); setTopColor(true);
   fx.querySelector("h2").textContent="現像中…";
   setTimeout(()=>{ fx.querySelector("h2").textContent="現像できた！"; },1600);
-  setTimeout(()=>{ fx.classList.remove("open"); renderFilm(); loadNotifs(); toast("現像できた！"); },2600);
+  setTimeout(()=>{ fx.classList.remove("open"); setTopColor(false); renderFilm(); loadNotifs(); toast("現像できた！"); },2600);
   if(profile.notifOn!==false && "Notification" in window && Notification.permission==="granted"){
     try{ new Notification("memory.",{body:`「${film.title}」が現像されたよ`}); }catch(e){}
   }
@@ -1139,7 +1151,7 @@ let lbIndex=0;
 function openLightbox(p){
   lbIndex=Math.max(0,film.photos.findIndex(x=>x.id===p.id));
   showLb();
-  $("#lightbox").classList.add("open");
+  $("#lightbox").classList.add("open"); setTopColor(true);
 }
 function showLb(){
   const p=film.photos[lbIndex]; if(!p) return;
@@ -1158,7 +1170,7 @@ function lbMove(d){
 }
 $("#lbPrev").onclick=()=>lbMove(-1);
 $("#lbNext").onclick=()=>lbMove(1);
-$("#lbClose").onclick=()=>$("#lightbox").classList.remove("open");
+$("#lbClose").onclick=()=>{ $("#lightbox").classList.remove("open"); setTopColor(false); };
 $("#lbShare").onclick=async()=>{
   try{
     const r=await fetch(API+lbPhoto.url); const blob=await r.blob();
@@ -1174,7 +1186,7 @@ $("#lbDelete").onclick=async()=>{
     try{ film=await api(`/api/films/${film.code}/deletePhoto`,{method:"POST",body:{deviceId,photoId:lbPhoto.id}}); }
     catch(e){ await new Promise(r=>setTimeout(r,3000));
       film=await api(`/api/films/${film.code}/deletePhoto`,{method:"POST",body:{deviceId,photoId:lbPhoto.id}}); }
-    $("#lightbox").classList.remove("open"); renderFilm(); toast("写真を削除したよ");
+    $("#lightbox").classList.remove("open"); setTopColor(false); renderFilm(); toast("写真を削除したよ");
   }catch(e){ toast(e.message); }
 };
 (function(){
@@ -1217,7 +1229,7 @@ async function saveAll(){
 
 /* ---------- カメラ ---------- */
 async function openCamera(){
-  $("#camview").classList.add("open");
+  $("#camview").classList.add("open"); setTopColor(true);
   updateCamUI();
   await startStream();
 }
@@ -1240,8 +1252,8 @@ async function startStream(){
   }
 }
 function stopStream(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } torchOn=false; }
-$("#camClose").onclick=()=>{ stopStream(); $("#camview").classList.remove("open"); renderFilm(); };
-$("#camQr").onclick=()=>{ stopStream(); $("#camview").classList.remove("open"); renderFilm(); inviteSheet(); };
+$("#camClose").onclick=()=>{ stopStream(); $("#camview").classList.remove("open"); setTopColor(false); renderFilm(); };
+$("#camQr").onclick=()=>{ stopStream(); $("#camview").classList.remove("open"); setTopColor(false); renderFilm(); inviteSheet(); };
 $("#flipBtn").onclick=async()=>{ facing=facing==="environment"?"user":"environment"; await startStream(); };
 $("#torchBtn").onclick=async()=>{
   if(!stream) return toast("カメラが使えないよ");
@@ -1382,7 +1394,7 @@ window.addEventListener("online",()=>{ updateOffline(); toast("通信が戻っ�
 window.addEventListener("offline",updateOffline);
 updateOffline();
 (async()=>{
-  setTimeout(()=>{const sp=$("#splash");sp.classList.add("hide");setTimeout(()=>sp.remove(),600)},650);
+  setTimeout(()=>{const sp=$("#splash");sp.classList.add("hide");setTimeout(()=>sp.remove(),600); if(!$("#onboard").classList.contains("open")) setTopColor(false);},650);
   loadProfile(); loadNotifs();
   const code=new URLSearchParams(location.search).get("code");
   if(code && /^[A-Za-z0-9]{6,8}$/.test(code)){

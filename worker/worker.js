@@ -84,9 +84,9 @@ async function deletePhotoData(env, f, ph) {
 /* ---------- アプリ内コイン（現金購入なし） ---------- */
 const jstDay = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 // 本家はフィルム価格が参加人数に応じて100円刻みで変わる（100〜7,500円）。
-// Web版コインも人数×100（下限200・上限7,500）にする。
-function filmCost(maxPeople) {
-  return Math.min(7500, Math.max(200, Math.round(maxPeople) * 100));
+// Web版はユーザーの希望で合計撮影枚数連動にする：人数×枚数/人×10（下限200・上限7,500）。
+function filmCost(maxPeople, shotsPerPerson) {
+  return Math.min(7500, Math.max(200, Math.round(maxPeople) * Math.round(shotsPerPerson) * 10));
 }
 async function loadWallet(env, deviceId) {
   const raw = await env.MINNA.get("coin:" + deviceId, { cacheTtl: 30 });
@@ -244,7 +244,7 @@ export default {
         const maxPeople = Math.min(100, Math.max(2, Number(b.maxPeople) || 10));
         const shotsPerPerson = Math.min(100, Math.max(1, Number(b.shotsPerPerson) || 10));
         const developAt = Math.max(now + 60 * 1000, Number(b.developAt) || now + 86400000);
-        const cost = filmCost(maxPeople);
+        const cost = filmCost(maxPeople, shotsPerPerson);
         const wallet = await loadWallet(env, b.deviceId);
         if (wallet.balance < cost) {
           return json({ ok: false, error: `コインが足りません（必要 ${cost} / 残高 ${wallet.balance}）`,
