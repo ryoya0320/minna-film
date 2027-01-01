@@ -17,12 +17,25 @@ const cleanText = (v, max) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, 
 async function readJson(req) {
   const len = Number(req.headers.get("Content-Length") || 0);
   if (len > 3500000) throw Object.assign(new Error("データが大きすぎます"), { status: 413 });
-  try { return await req.json(); }
+  let text;
+  try { text = await req.text(); }
   catch { throw Object.assign(new Error("リクエストが不正です"), { status: 400 }); }
+  if (text.length > 3500000) throw Object.assign(new Error("データが大きすぎます"), { status: 413 });
+  let data;
+  try { data = JSON.parse(text); }
+  catch { throw Object.assign(new Error("リクエストが不正です"), { status: 400 }); }
+  if (!data || typeof data !== "object" || Array.isArray(data))
+    throw Object.assign(new Error("リクエストが不正です"), { status: 400 });
+  return data;
 }
+const isJpegDataUrl = (v, maxLen) =>
+  typeof v === "string" && v.length < maxLen &&
+  /^data:image\/jpeg;base64,\/9j\//.test(v);
 const TTL = 60 * 60 * 24 * 180; // 180日で自動削除
 const json = (obj, status = 200) =>
-  new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
+  new Response(JSON.stringify(obj), { status, headers: {
+    "Content-Type": "application/json", "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff", ...CORS } });
 const err = (msg, status = 400) => json({ ok: false, error: msg }, status);
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function makeCode() {
@@ -69,7 +82,16 @@ function publicFilm(f, deviceId) {
 async function loadFilm(env, code) {
   if (!/^[A-Z0-9]{6,8}$/.test(code || "")) return null;
   const raw = await env.MINNA.get("film:" + code, { cacheTtl: 30 });
-  return raw ? JSON.parse(raw) : null;
+  if (!raw) return null;
+  let f;
+  try { f = JSON.parse(raw); } catch { return null; }
+  if (!f || typeof f !== "object") return null;
+  if (!Array.isArray(f.participants)) f.participants = [];
+  if (!Array.isArray(f.photos)) f.photos = [];
+  let dirty = false;
+  for (const p of f.participants) if (!p.id) { p.id = crypto.randomUUID().slice(0, 8); dirty = true; }
+  if (dirty) { try { await saveFilm(env, f); } catch (e) {} }
+  return f;
 }
 const saveFilm = (env, f) => env.MINNA.put("film:" + f.code, JSON.stringify(f), { expirationTtl: TTL });
 async function loadProfile(env, deviceId) {
@@ -116,15 +138,25 @@ const FILTER_IDS = ["none","portra400","pro400h","800t","ektar100","superia400",
   "standard","retro","mono","warm","cool","fade"];
 async function loadWallet(env, deviceId) {
   const raw = await env.MINNA.get("coin:" + deviceId, { cacheTtl: 30 });
-  let w = raw ? JSON.parse(raw) : null;
+  let w = null;
+  try { w = raw ? JSON.parse(raw) : null; } catch { w = null; }
   let dirty = false;
-  if (!w) {
-    w = { balance: 200, history: [{ ts: Date.now(), delta: 200, reason: "初回ボーナス" }],
-      lastLoginDay: null, streak: 0, daily: { day: null, photo: 0, join: 0, develop: 0 } };
+  if (!w || typeof w !== "object") {
+    // アカウント削除済みIDでは初回ボーナスを再付与しない（墓標）
+    const tomb = await env.MINNA.get("deleted:" + deviceId, { cacheTtl: 30 });
+    w = tomb
+      ? { balance: 0, history: [], lastLoginDay: jstDay(), streak: 0,
+          daily: { day: jstDay(), photo: 0, join: 0, develop: 0 }, deleted: true }
+      : { balance: 200, history: [{ ts: Date.now(), delta: 200, reason: "初回ボーナス" }],
+          lastLoginDay: null, streak: 0, daily: { day: null, photo: 0, join: 0, develop: 0 } };
     dirty = true;
   }
+  if (typeof w.balance !== "number" || !isFinite(w.balance)) { w.balance = 0; dirty = true; }
+  if (!Array.isArray(w.history)) { w.history = []; dirty = true; }
+  if (w._loginReward) { delete w._loginReward; dirty = true; }
   if (!w.daily) { w.daily = { day: null, photo: 0, join: 0, develop: 0 }; dirty = true; }
   const today = jstDay();
+  let loginReward = 0;
   if (w.daily.day !== today) { w.daily = { day: today, photo: 0, join: 0, develop: 0 }; dirty = true; }
   if (w.lastLoginDay !== today) {
     const yesterday = new Date(Date.now() + 9 * 3600000 - 86400000).toISOString().slice(0, 10);
@@ -134,12 +166,11 @@ async function loadWallet(env, deviceId) {
     w.balance += reward;
     w.history.unshift({ ts: Date.now(), delta: reward, reason: `毎日のログイン（${w.streak}日連続）` });
     dirty = true;
-    w._loginReward = reward;
+    loginReward = reward;
   }
   w.history = w.history.slice(0, 50);
   if (dirty) await saveWallet(env, deviceId, w);
-  if (w._loginReward) { const r = w._loginReward; delete w._loginReward;
-    await addNotif(env, deviceId, "coin", `毎日のログインで 🪙+${r} コイン`, null); }
+  if (loginReward) await addNotif(env, deviceId, "coin", `毎日のログインで 🪙+${loginReward} コイン`, null);
   return w;
 }
 const saveWallet = (env, deviceId, w) =>
@@ -176,7 +207,14 @@ async function loadOmikujiConfig(env) {
     const raw = await env.MINNA.get("config:omikuji", { cacheTtl: 30 });
     if (raw) {
       const cfg = JSON.parse(raw);
-      if (Array.isArray(cfg) && cfg.length) return cfg;
+      if (Array.isArray(cfg) && cfg.length) {
+        const clean = cfg.filter((c) => c && typeof c === "object").map((c) => ({
+          key: cleanText(c.key, 20) || "prize", label: cleanText(c.label, 10) || "吉",
+          coins: Math.max(0, Math.min(1000, Math.round(Number(c.coins) || 0))),
+          weight: Math.max(0, Math.min(1000, Number(c.weight) || 0)),
+          msg: cleanText(c.msg, 80) }));
+        if (clean.length && clean.reduce((a, c) => a + c.weight, 0) > 0) return clean;
+      }
     }
   } catch (e) {}
   return OMIKUJI_DEFAULT;
@@ -219,6 +257,14 @@ const ICONS = {
 };
 export default {
   async fetch(req, env) {
+    const res = await handle(req, env);
+    // 並行リクエストでCORSが混ざらないよう、応答時にこのリクエストのOriginで上書きする
+    const headers = new Headers(res.headers);
+    for (const [k, v] of Object.entries(corsFor(req))) headers.set(k, v);
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+  },
+};
+async function handle(req, env) {
     const url = new URL(req.url);
     const path = url.pathname;
     CORS = corsFor(req);
@@ -230,7 +276,7 @@ export default {
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return new Response(bytes, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=604800", ...CORS } });
       }
-      if (path === "/" || path === "/api/health") return json({ ok: true, app: "memory", version: "2.1.0" });
+      if (path === "/" || path === "/api/health") return json({ ok: true, app: "memory", version: "2.1.1" });
 
       if (path === "/api/wallet" && req.method === "GET") {
         const deviceId = url.searchParams.get("d") || "";
@@ -265,7 +311,7 @@ export default {
       }
       if (path === "/api/notifications/read" && req.method === "POST") {
         const b = await readJson(req);
-        if (!b.deviceId) return err("端末IDが必要です");
+        if (!validDevice(b.deviceId)) return err("端末IDが必要です");
         const raw = await env.MINNA.get("notif:" + b.deviceId, { cacheTtl: 30 });
         const list = raw ? JSON.parse(raw) : [];
         for (const n of list) n.read = true;
@@ -404,12 +450,14 @@ export default {
           if (!delta || Math.abs(delta) > 100000) return err("金額が不正です");
           const reason = cleanText(b.reason, 40) || "管理者からの付与";
           const w = await loadWallet(env, b.deviceId);
+          const before = w.balance;
           w.balance = Math.max(0, w.balance + delta);
-          w.history.unshift({ ts: Date.now(), delta, reason: `管理者：${reason}` });
+          const actualDelta = w.balance - before;
+          w.history.unshift({ ts: Date.now(), delta: actualDelta, reason: `管理者：${reason}` });
           w.history = w.history.slice(0, 50);
           await saveWallet(env, b.deviceId, w);
           await addNotif(env, b.deviceId, "coin",
-            delta > 0 ? `管理者から 🪙+${delta} コイン（${reason}）` : `コインが ${delta} 調整されました（${reason}）`, null);
+            actualDelta > 0 ? `管理者から 🪙+${actualDelta} コイン（${reason}）` : `コインが ${actualDelta} 調整されました（${reason}）`, null);
           return json({ ok: true, balance: w.balance });
         }
         if (act === "film-delete" || act === "film-develop") {
@@ -423,10 +471,16 @@ export default {
               `「${f.title}」が管理者により削除されました`, null);
             return json({ ok: true, deleted: f.code });
           }
-          f.developedAt = Date.now(); f.developNotified = true;
-          await saveFilm(env, f);
-          await notifyMany(env, f.participants.map((x) => x.deviceId), "develop",
-            `「${f.title}」が現像されたよ`, f.code);
+          if (!isDeveloped(f)) {
+            f.developedAt = Date.now();
+            await saveFilm(env, f);
+            if (!f.developNotified) {
+              f.developNotified = true;
+              await saveFilm(env, f);
+              await notifyMany(env, f.participants.map((x) => x.deviceId), "develop",
+                `「${f.title}」が現像されたよ`, f.code);
+            }
+          }
           return json({ ok: true, developed: f.code });
         }
         if (act === "inquiry-reply") {
@@ -450,7 +504,7 @@ export default {
             weight: Math.max(0, Math.min(1000, Number(c.weight) || 0)),
             msg: cleanText(c.msg, 80) }));
           if (cfg.reduce((a, c) => a + c.weight, 0) <= 0) return err("確率の合計が0です");
-          await env.MINNA.put("config:omikuji", JSON.stringify(cfg), { expirationTtl: TTL });
+          await env.MINNA.put("config:omikuji", JSON.stringify(cfg)); // 設定はTTLなし
           return json({ ok: true, omikuji: cfg });
         }
         if (act === "announce") {
@@ -468,7 +522,7 @@ export default {
 
       if (path === "/api/account/delete" && req.method === "POST") {
         const b = await readJson(req);
-        if (!b.deviceId) return err("端末IDが必要です");
+        if (!validDevice(b.deviceId)) return err("端末IDが必要です");
         for (const code of (Array.isArray(b.codes) ? b.codes.slice(0, 50) : [])) {
           const f = await loadFilm(env, String(code).toUpperCase());
           if (!f) continue;
@@ -486,6 +540,14 @@ export default {
         await env.MINNA.delete("coin:" + b.deviceId);
         await env.MINNA.delete("profile:" + b.deviceId);
         await env.MINNA.delete("notif:" + b.deviceId);
+        // 問い合わせと索引も消し、同じIDでの初回ボーナス再取得を防ぐ墓標を残す
+        try {
+          const idx = await readRaw(env, "inquiry-index:" + b.deviceId);
+          if (Array.isArray(idx)) for (const id of idx.slice(0, 50))
+            await env.MINNA.delete("inquiry:" + id);
+          await env.MINNA.delete("inquiry-index:" + b.deviceId);
+        } catch (e) {}
+        await env.MINNA.put("deleted:" + b.deviceId, "1", { expirationTtl: TTL });
         return json({ ok: true });
       }
       const mCover = path.match(/^\/api\/cover\/([A-Z0-9]{6,8})$/);
@@ -494,10 +556,11 @@ export default {
         if (!f || !f.hasCover) return err("not found", 404);
         const deviceId = url.searchParams.get("d") || "";
         if (!f.participants.some((x) => x.deviceId === deviceId)) return err("参加者だけが見られます", 403);
+        if (f.viewPerm === "owner" && f.creatorId !== deviceId) return err("主催者だけが見られます", 403);
         const data = await env.MINNA.get("cover:" + f.code);
         if (!data) return err("not found", 404);
         const bin = Uint8Array.from(atob(data.split(",")[1]), (c) => c.charCodeAt(0));
-        return new Response(bin, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=3600", ...CORS } });
+        return new Response(bin, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=60", "X-Content-Type-Options": "nosniff", ...CORS } });
       }
 
       if (path === "/api/films" && req.method === "POST") {
@@ -539,12 +602,12 @@ export default {
           viewPerm: b.viewPerm === "owner" ? "owner" : "all",
           allowUpload: b.allowUpload !== false, joinClosed: false, hasCover: false,
           createdAt: now, developedAt: null, joinRewardCount: 0, developRewarded: false, developNotified: false,
+          coinCost: cost, rewardedJoiners: [],
           participants: [{ id: crypto.randomUUID().slice(0, 8), deviceId: b.deviceId,
             name: cleanText(b.name, 20) || "名無し", color: safeColor(b.color), joinedAt: now }],
           photos: [],
         };
-        if (typeof b.coverDataUrl === "string" && b.coverDataUrl.startsWith("data:image/jpeg;base64,")
-            && b.coverDataUrl.length < 600000) {
+        if (isJpegDataUrl(b.coverDataUrl, 600000)) {
           await env.MINNA.put("cover:" + code, b.coverDataUrl, { expirationTtl: TTL });
           film.hasCover = true;
         }
@@ -569,7 +632,8 @@ export default {
         if (isDeveloped(f) && !f.developRewarded) {
           f.developRewarded = true;
           await saveFilm(env, f);
-          await grantCoins(env, f.creatorId, 30, `現像完了「${f.title}」`, "develop", 60);
+          if (f.coinCost === undefined || f.coinCost > 0)
+            await grantCoins(env, f.creatorId, 30, `現像完了「${f.title}」`, "develop", 60);
         }
         if (isDeveloped(f) && !f.developNotified) {
           f.developNotified = true;
@@ -597,8 +661,10 @@ export default {
             const name = cleanText(b.name, 20) || "名無し";
             f.participants.push({ id: crypto.randomUUID().slice(0, 8), deviceId: b.deviceId,
               name, color: safeColor(b.color), joinedAt: Date.now() });
-            const reward = b.deviceId !== f.creatorId && (f.joinRewardCount || 0) < 10;
-            if (reward) f.joinRewardCount = (f.joinRewardCount || 0) + 1;
+            if (!Array.isArray(f.rewardedJoiners)) f.rewardedJoiners = [];
+            const reward = b.deviceId !== f.creatorId && (f.joinRewardCount || 0) < 10
+              && !f.rewardedJoiners.includes(b.deviceId);
+            if (reward) { f.joinRewardCount = (f.joinRewardCount || 0) + 1; f.rewardedJoiners.push(b.deviceId); }
             await saveFilm(env, f);
             if (reward) await grantCoins(env, f.creatorId, 10, `友達が参加「${f.title}」`, "join", 50);
             await addNotif(env, f.creatorId, "join", `${name} が「${f.title}」に参加したよ`, f.code);
@@ -630,13 +696,12 @@ export default {
               return err(`今日の撮影上限（1日${f.dailyLimit}枚）に達しました。また明日撮ってね`, 429);
           }
           if (b.source === "upload" && f.allowUpload === false) return err("このフィルムはカメラロールからの追加が禁止されています", 403);
-          if (!b.dataUrl || !String(b.dataUrl).startsWith("data:image/jpeg;base64,")) return err("写真データが不正です");
-          if (b.dataUrl.length > 2800000) return err("写真が大きすぎます");
+          if (!isJpegDataUrl(b.dataUrl, 2800000)) return err("写真データが不正です");
           if (f.photos.length >= f.maxPeople * f.shotsPerPerson) return err("フィルムの撮影上限に達しました");
           const id = crypto.randomUUID().slice(0, 12);
           await env.MINNA.put(`photo:${f.code}:${id}`, b.dataUrl, { expirationTtl: TTL });
           f.photos.push({ id, clientId, deviceId: b.deviceId, name: me.name, color: safeColor(me.color), ts: Date.now(),
-            thumb: (typeof b.thumb === "string" && b.thumb.startsWith("data:image/jpeg;base64,") && b.thumb.length < 20000) ? b.thumb : null });
+            thumb: isJpegDataUrl(b.thumb, 8000) ? b.thumb : null });
           await saveFilm(env, f);
           const w = await grantCoins(env, b.deviceId, 2, "撮影", "photo", 20);
           await notifyMany(env, f.participants.filter((x) => x.deviceId !== b.deviceId).map((x) => x.deviceId),
@@ -649,7 +714,7 @@ export default {
           if (f.creatorId !== b.deviceId) return err("作成者だけができる操作です", 403);
           if (action === "develop") {
             f.developedAt = Date.now();
-            const reward = !f.developRewarded;
+            const reward = !f.developRewarded && (f.coinCost === undefined || f.coinCost > 0);
             f.developRewarded = true; f.developNotified = true;
             await saveFilm(env, f);
             const w = reward
@@ -699,8 +764,7 @@ export default {
           if (["all","owner"].includes(b.viewPerm)) f.viewPerm = b.viewPerm;
           if (typeof b.allowUpload === "boolean") f.allowUpload = b.allowUpload;
           if (typeof b.joinClosed === "boolean") f.joinClosed = b.joinClosed;
-          if (typeof b.coverDataUrl === "string" && b.coverDataUrl.startsWith("data:image/jpeg;base64,")
-              && b.coverDataUrl.length < 600000) {
+          if (isJpegDataUrl(b.coverDataUrl, 600000)) {
             await env.MINNA.put("cover:" + f.code, b.coverDataUrl, { expirationTtl: TTL });
             f.hasCover = true;
           }
@@ -741,10 +805,11 @@ export default {
         if (!f.participants.some((p) => p.deviceId === deviceId)) return err("参加者だけが見られます", 403);
         if (f.viewPerm === "owner" && f.creatorId !== deviceId) return err("主催者だけが見られます", 403);
         if (!isDeveloped(f) && f.gallery !== "none") return err("現像まで見られません", 403);
+        if (!f.photos.some((ph) => ph.id === mPhoto[2])) return err("not found", 404);
         const data = await env.MINNA.get(`photo:${f.code}:${mPhoto[2]}`);
         if (!data) return err("not found", 404);
         const bin = Uint8Array.from(atob(data.split(",")[1]), (c) => c.charCodeAt(0));
-        return new Response(bin, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=3600", ...CORS } });
+        return new Response(bin, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=60", "X-Content-Type-Options": "nosniff", ...CORS } });
       }
 
       return err("not found", 404);
@@ -752,5 +817,4 @@ export default {
       if (e && e.status) return err(e.message, e.status);
       return err("サーバーエラーが発生しました。少し待って試してね", 500);
     }
-  },
-};
+}
