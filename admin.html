@@ -57,10 +57,10 @@ textarea{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px
 <body>
 <div id="app">
   <header>
-    <div class="logo">memory.</div><span class="admintag">ADMIN</span>
+    <div class="logo">memory.</div><span class="admintag">ADMIN</span><span class="sub2" id="verTag" style="margin:0"></span>
     <div class="sp"></div>
     <button class="minibtn" id="refreshBtn" style="display:none">↻ 更新</button>
-    <button class="minibtn red" id="logoutBtn" style="display:none">閉じる</button>
+    <button class="minibtn red" id="logoutBtn" style="display:none">ログアウト</button>
   </header>
   <main id="main"><div class="spin"></div></main>
 </div>
@@ -72,7 +72,22 @@ const COIN = `<svg class="coinic" viewBox="0 0 24 24" aria-hidden="true"><circle
 const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>\"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2800); }
-function adminCode(){ try{ return sessionStorage.getItem("mf_admin_code")||""; }catch(e){ return ""; } }
+const VERSION="2.3.2";
+$("#verTag").textContent="v"+VERSION;
+function adminCode(){
+  try{
+    const saved=localStorage.getItem("mf_admin_code");
+    if(saved) return saved;
+    const legacy=sessionStorage.getItem("mf_admin_code"); // 旧版のタブ保存を引き継ぐ
+    if(legacy){ localStorage.setItem("mf_admin_code",legacy); sessionStorage.removeItem("mf_admin_code"); return legacy; }
+  }catch(e){}
+  return "";
+}
+function saveAdminCode(code){ try{ localStorage.setItem("mf_admin_code",code); }catch(e){} }
+function clearAdminCode(){
+  try{ localStorage.removeItem("mf_admin_code"); }catch(e){}
+  try{ sessionStorage.removeItem("mf_admin_code"); }catch(e){}
+}
 async function api(action, body={}){
   let r;
   try{
@@ -82,7 +97,7 @@ async function api(action, body={}){
   }catch(e){ throw new Error("通信できなかった…接続を確認してね"); }
   const data = await r.json().catch(()=>({ok:false,error:"通信エラー（"+r.status+"）"}));
   if(!r.ok || data.ok===false){
-    if(/管理者コード/.test(data.error||"")){ try{ sessionStorage.removeItem("mf_admin_code"); }catch(e){} }
+    if(/管理者コード/.test(data.error||"")) clearAdminCode();
     throw new Error(data.error || ("エラー "+r.status));
   }
   return data;
@@ -96,7 +111,7 @@ async function guard(key,btn,fn){
 }
 let data=null, tab="users", selectedUser=null, delta=100, reason="ボーナス", tempResult=null;
 
-function loginView(){
+function loginView(){ dirty=false;
   $("#refreshBtn").style.display="none"; $("#logoutBtn").style.display="none";
   $("#main").innerHTML=`
     <div style="text-align:center;margin-top:12vh">
@@ -107,13 +122,18 @@ function loginView(){
     <input type="password" id="codeIn" autocomplete="off" placeholder="管理者コード">
     <div style="height:16px"></div>
     <button class="btn" id="loginBtn">開く</button>
-    <p class="hint">コードを知っている人だけ開けます。<br>このタブを閉じると入力は消えます。</p>`;
+    <p class="hint">コードを知っている人だけ開けます。<br>一度開くとこの端末に保存され、次回から自動で開きます。</p>`;
   const go=e=>guard("login",e.currentTarget,async()=>{
     const code=$("#codeIn").value.trim();
     if(!code) return toast("管理者コードを入れてね");
-    try{ sessionStorage.setItem("mf_admin_code",code); }catch(err){}
-    try{ data=await api("overview"); tab="users"; render(); }
-    catch(err){ toast(err.message); }
+    try{
+      const r=await fetch(API+"/api/admin/overview",{method:"POST",
+        headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});
+      const d=await r.json().catch(()=>({ok:false,error:"通信エラー（"+r.status+"）"}));
+      if(!r.ok||d.ok===false) throw new Error(d.error||("エラー "+r.status));
+      saveAdminCode(code); // 次回から自動ログイン
+      data=d; tab="users"; render();
+    }catch(err){ toast(err.message); }
   });
   $("#loginBtn").onclick=go;
   $("#codeIn").addEventListener("keydown",ev=>{ if(ev.key==="Enter") $("#loginBtn").click(); });
@@ -123,7 +143,7 @@ async function refresh(){
   try{ data=await api("overview"); render(); }
   catch(e){ toast(e.message); if(!adminCode()) loginView(); else render(); }
 }
-function render(){
+function render(){ dirty=false;
   $("#refreshBtn").style.display=""; $("#logoutBtn").style.display="";
   const d=data||{users:[],films:[],inquiries:[],omikuji:[]};
   const openInq=d.inquiries.filter(q=>q.status!=="answered").length;
@@ -304,9 +324,70 @@ function render(){
 }
 $("#refreshBtn").onclick=e=>guard("refresh",e.currentTarget,refresh);
 $("#logoutBtn").onclick=()=>{
-  try{ sessionStorage.removeItem("mf_admin_code"); }catch(e){}
-  data=null; selectedUser=null; tempResult=null; loginView(); toast("管理者コードを消したよ");
+  clearAdminCode();
+  data=null; selectedUser=null; tempResult=null; loginView(); toast("ログアウトしたよ（保存も消した）");
 };
+/* ---------- 自動アップデート ---------- */
+let dirty=false, pendingUpdate=null, updChecking=false, swReg=null;
+document.addEventListener("input",e=>{
+  if(e.target && e.target.id!=="codeIn") dirty=true;
+});
+function verNewer(a,b){
+  const pa=String(a).split(".").map(n=>parseInt(n,10)||0), pb=String(b).split(".").map(n=>parseInt(n,10)||0);
+  for(let i=0;i<Math.max(pa.length,pb.length);i++){ if((pa[i]||0)!==(pb[i]||0)) return (pa[i]||0)>(pb[i]||0); }
+  return false;
+}
+function applyUpdate(latest){
+  const key="mf_upd_"+latest, last=Number(sessionStorage.getItem(key)||0);
+  if(Date.now()-last<60000) return;
+  sessionStorage.setItem(key,String(Date.now()));
+  toast("新しい版に更新するね");
+  const u=new URL(location.href); u.searchParams.set("v",latest);
+  setTimeout(()=>location.replace(u.toString()),350);
+}
+async function checkUpdate(){
+  if(updChecking || document.hidden) return;
+  updChecking=true;
+  try{
+    if(swReg) swReg.update().catch(()=>{});
+    const r=await fetch("version.txt?ts="+Date.now(),{cache:"no-store"});
+    if(!r.ok) return;
+    const latest=(await r.text()).trim();
+    if(!/^\d+\.\d+\.\d+$/.test(latest) || !verNewer(latest,VERSION)) return;
+    if(dirty || busy.size){ // 入力中・処理中は邪魔しない
+      if(pendingUpdate!==latest){ pendingUpdate=latest; toast("新しい版があるよ（入力が終わったら更新する）"); }
+      return;
+    }
+    pendingUpdate=null;
+    applyUpdate(latest);
+  }catch(e){} finally{ updChecking=false; }
+}
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+    swReg=reg;
+    let reloading=false;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      const last=Number(sessionStorage.getItem("mf_sw_reloaded_at")||0);
+      if(reloading || Date.now()-last<30000) return;
+      if(dirty || busy.size){ pendingUpdate=pendingUpdate||"sw"; return; }
+      reloading=true; sessionStorage.setItem("mf_sw_reloaded_at",String(Date.now()));
+      location.reload();
+    });
+    checkUpdate();
+  }).catch(()=>{ checkUpdate(); });
+} else checkUpdate();
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
+window.addEventListener("pageshow",()=>checkUpdate());
+window.addEventListener("focus",()=>checkUpdate());
+setInterval(()=>{ // 入力が終わっていれば保留中の更新を適用
+  if(pendingUpdate && !dirty && !busy.size){ const v=pendingUpdate; pendingUpdate=null;
+    if(v==="sw") location.reload(); else applyUpdate(v); }
+  else checkUpdate();
+},30000);
+if(new URLSearchParams(location.search).has("v")){
+  const u=new URL(location.href); u.searchParams.delete("v");
+  history.replaceState(null,"",u.pathname+(u.search||""));
+}
 if(adminCode()) refresh(); else loginView();
 </script>
 </body>

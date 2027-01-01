@@ -1,6 +1,6 @@
-/* memory. service worker v2.3.1 */
-const CACHE = "memory-v2.3.1";
-const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
+/* memory. service worker v2.3.2 */
+const CACHE = "memory-v2.3.2";
+const ASSETS = ["./", "index.html", "admin.html", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -28,18 +28,25 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // バージョンチェックは常にネットワークから（キャッシュしない）
+  if (url.pathname.endsWith("/version.txt")) {
+    e.respondWith(fetch(req, { cache: "no-store" }));
+    return;
+  }
+
   if (req.mode === "navigate") {
+    const page = url.pathname.endsWith("/admin.html") ? "admin.html" : "index.html";
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-cache" })
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put("index.html", copy));
+            caches.open(CACHE).then((c) => c.put(page, copy));
           }
           return res;
         })
         .catch(() =>
-          caches.match("index.html").then((r) => r || caches.match("./"))
+          caches.match(page).then((r) => r || caches.match("./"))
         )
     );
     return;
