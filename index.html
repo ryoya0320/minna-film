@@ -117,7 +117,7 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 .fcard{cursor:pointer;min-width:0}
 .cover{aspect-ratio:3/4;border-radius:14px;overflow:hidden;position:relative;background:linear-gradient(160deg,#d8d8dc,#aeaeb2);display:grid;place-items:center}
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cover img.blur{filter:blur(16px) saturate(1.2);transform:scale(1.35)}
+.cover img.blur{filter:blur(10px);transform:scale(1.35)}
 .cover .init{font-family:var(--serif);font-size:44px;color:rgba(255,255,255,.9);font-weight:700}
 .cover .lockic{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.45);color:#fff;border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:700}
 .ft{font-weight:700;font-size:14px;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -162,7 +162,7 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px}
 .grid .ph{aspect-ratio:1;border-radius:7px;overflow:hidden;background:#eee;position:relative;cursor:pointer;min-width:0}
 .grid .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.grid .ph.blur img{filter:blur(14px) saturate(1.2);transform:scale(1.3)}
+.grid .ph.blur img{filter:blur(10px);transform:scale(1.3)}
 .grid .ph.locked{display:grid;place-items:center;background:#1c1c1e;color:#fff;font-size:18px}
 .grid .who{position:absolute;left:0;right:0;bottom:0;font-size:9.5px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));padding:8px 5px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lockbox{text-align:center;padding:24px 10px;color:var(--sub);line-height:1.75}
@@ -194,6 +194,7 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 #camview.open{display:flex}
 #camwrap{flex:1;position:relative;overflow:hidden;min-height:0}
 #cam{width:100%;height:100%;object-fit:cover}
+#camtint{position:absolute;inset:0;pointer-events:none;z-index:1}
 .camtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;gap:2px;padding:calc(10px + env(safe-area-inset-top)) 10px 22px;color:#fff;background:linear-gradient(rgba(0,0,0,.5),transparent);z-index:2}
 .camicon{background:none;border:0;color:#fff;cursor:pointer;padding:7px;display:grid;place-items:center;flex:none}
 .camicon svg{width:20px;height:20px}
@@ -256,8 +257,8 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 .roundbtn{width:38px;height:38px;border-radius:50%;background:var(--fill);border:0;color:var(--ink);font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;flex:none;padding:0}
 .btn.rect{border-radius:14px}
 .pkgband{position:relative;border-radius:16px;overflow:hidden;height:76px;margin:6px 0 4px;background:linear-gradient(140deg,#c9d6e2,#e8d5dd 55%,#d9e4d2)}
-.pkgband .blurbg{position:absolute;inset:-18px;filter:blur(14px) saturate(1.15);background:linear-gradient(140deg,#8fb4d6,#e5b7c8 55%,#a9c79b)}
-.pkgband img{position:absolute;inset:-18px;width:calc(100% + 36px);height:calc(100% + 36px);object-fit:cover;filter:blur(14px) saturate(1.15)}
+.pkgband .blurbg{position:absolute;inset:-18px;filter:blur(8px);background:linear-gradient(140deg,#8fb4d6,#e5b7c8 55%,#a9c79b)}
+.pkgband img{position:absolute;inset:-18px;width:calc(100% + 36px);height:calc(100% + 36px);object-fit:cover;filter:blur(8px)}
 .pkgbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.94);color:var(--ink);border:0;border-radius:999px;padding:10px 22px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.14);white-space:nowrap}
 .settitle{letter-spacing:.34em;color:var(--sub);font-weight:700;font-size:13px;margin:18px 0 2px}
 .sethead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 0 9px}
@@ -449,7 +450,7 @@ main{padding:2px 18px 20px}
 .fs{font-size:11px;justify-content:center;text-align:center}
 .samplecard .ft{color:#8e8e93}.samplecard .fs{color:#c7c7cc}
 .bottombar{padding:8px 18px calc(4px + env(safe-area-inset-bottom))}
-.homebar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:#fff;border:1px solid #e8e8ec;border-radius:20px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.10)}
+.homebar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:#fff;border:1px solid #e8e8ec;border-radius:20px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.10)}
 .homebar .join{flex:none;justify-self:start;font-size:15px;font-weight:600;color:#6e6e73;padding:10px 2px;white-space:nowrap}
 .homebar .join svg{width:24px;height:24px}
 .homebar .plus{width:64px;height:56px;border-radius:16px;background:#000;font-size:30px;font-weight:400;justify-self:center}
@@ -518,6 +519,7 @@ header.hasback .ver{left:38px;top:calc(45px + env(safe-area-inset-top))}
 <div id="camview">
   <div id="camwrap">
     <video id="cam" autoplay playsinline muted></video>
+    <div id="camtint"></div>
     <div id="camgrid"></div>
     <div id="flashfx"></div>
     <div id="windfx">m.</div>
@@ -759,9 +761,18 @@ if(LANG==="en"){
   const startI18n = () => {
     trTree(document.body);
     let queued = false;
-    new MutationObserver(() => {
+    const pending = new Set();
+    new MutationObserver(records => {
+      for(const r of records){
+        if(r.type==="characterData"){ if(r.target.parentElement) pending.add(r.target.parentElement); }
+        else for(const n of r.addedNodes){ if(n.nodeType===1) pending.add(n); else if(n.parentElement) pending.add(n.parentElement); }
+      }
       if(queued) return; queued = true;
-      requestAnimationFrame(() => { queued = false; trTree(document.body); });
+      requestAnimationFrame(() => {
+        queued = false;
+        const nodes=[...pending]; pending.clear();
+        for(const n of nodes) if(n.isConnected) trTree(n);
+      });
     }).observe(document.body, {childList:true, subtree:true, characterData:true});
   };
   if(document.body) startI18n();
@@ -2447,7 +2458,8 @@ function renderFilm(){
       if(document.hidden) return;
       const el=$("#countdown");
       if(!el || view.name!=="film" || !film){ clearInterval(countdownTimer); return; }
-      el.textContent=remainText(film.developAt);
+      const _rt=remainText(film.developAt);
+      if(el.textContent!==_rt) el.textContent=_rt;
       if(Date.now()>=film.developAt && !checking && Date.now()>=nextCheck){
         checking=true;
         const code=film.code;
@@ -2648,8 +2660,19 @@ function updateCamUI(){
   $("#camTitle").textContent=film.title;
   $("#camRemain").textContent=remainShort(film.developAt)+" ・ "+filterOf(film.filter).label;
   const v=$("#cam");
-  v.style.filter=filterOf(film.filter).css;
-  v.style.transform=`scale(${camZoom})${facing==="user"?" scaleX(-1)":""}`;
+  /* プレビューにフィルター連鎖を毎フレームかけると重いので、白黒だけgrayscale単体、
+     カラーは半透明の色被せ＋ビネットの静的オーバーレイで近似する（本処理は撮影後の静止画） */
+  const mono=["trix400","hp5plus","mono"].includes(film.filter);
+  v.style.filter=mono?"grayscale(1)":"none";
+  const TINT={portra400:"rgba(255,170,90,.15)",retro:"rgba(255,170,90,.15)",
+    pro400h:"rgba(140,195,175,.13)",fade:"rgba(140,195,175,.13)",
+    "800t":"rgba(45,145,155,.15)",ektar100:"rgba(255,95,60,.08)",cool:"rgba(255,95,60,.08)",
+    superia400:"rgba(85,200,115,.10)",ultramax400:"rgba(255,125,75,.10)",warm:"rgba(255,125,75,.10)",
+    c200:"rgba(255,195,115,.10)",standard:"rgba(255,195,115,.10)"};
+  const tint=TINT[film.filter]||"rgba(0,0,0,0)";
+  $("#camtint").style.background=
+    `radial-gradient(ellipse at center,transparent 55%,rgba(20,10,0,.30) 100%),linear-gradient(${tint},${tint})`;
+  v.style.transform=(camZoom>1||facing==="user")?`scale(${camZoom})${facing==="user"?" scaleX(-1)":""}`:"";
   const left=film.shotsPerPerson-film.myShots;
   const dailyLeft=film.dailyLimit?film.dailyLimit-(film.myTodayShots||0):Infinity;
   $("#shotsLeft").textContent=Math.max(0,left);
@@ -2674,7 +2697,7 @@ async function startStream(wantFacing){
   try{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error("unsupported");
     const next=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:{ideal:wantFacing},width:{ideal:1280,max:1600},height:{ideal:1280,max:1600},frameRate:{ideal:30,max:30}},audio:false});
+      video:{facingMode:{ideal:wantFacing},width:{ideal:960,max:1280},height:{ideal:960,max:1280},frameRate:{ideal:24,max:30}},audio:false});
     if(gen!==camGen || !$("#camview").classList.contains("open")){
       next.getTracks().forEach(t=>t.stop());
       return false;
@@ -2729,7 +2752,7 @@ $("#torchBtn").onclick=e=>guard("torch",e.currentTarget,async()=>{
 
 function applyZoom(){
   const v=$("#cam");
-  v.style.transform=`scale(${camZoom})${facing==="user"?" scaleX(-1)":""}`;
+  v.style.transform=(camZoom>1||facing==="user")?`scale(${camZoom})${facing==="user"?" scaleX(-1)":""}`:"";
   $("#zoomBtn").textContent=camZoom+"×";
 }
 $("#zoomBtn").onclick=()=>{
