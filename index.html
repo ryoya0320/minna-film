@@ -296,7 +296,7 @@ textarea{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px
 <div id="app">
   <header>
     <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
-    <div class="logo">memory.</div><div class="ver">v2.2.4</div>
+    <div class="logo">memory.</div><div class="ver">v2.2.5</div>
     <div class="sp"></div>
     <button class="coinpill" id="coinBtn" aria-label="コイン残高"><svg class="coinic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="2.3"/><text x="12" y="16.4" text-anchor="middle" font-family="-apple-system,Hiragino Sans,sans-serif" font-size="12.5" font-weight="800" fill="currentColor">¥</text></svg> <span id="coinBal">-</span></button>
     <span class="bellwrap"><button class="iconbtn" id="bellBtn" aria-label="通知">
@@ -364,7 +364,7 @@ textarea{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px
 <script>
 "use strict";
 const API = "https://minna-film-api.eternity-73a2e8d5.workers.dev";
-const VERSION = "2.2.4";
+const VERSION = "2.2.5";
 const FILTERS = {
   none:{label:"No Filter", desc:"Original colors, no effect", css:"none"},
   portra400:{label:"Portra 400", desc:"Warm skin tones, soft contrast", css:"sepia(.45) saturate(1.25) contrast(1.08) brightness(1.03)"},
@@ -455,9 +455,9 @@ const EN_PATTERNS = [
   [/^タイマー (\d+)秒$/, (m)=>`Timer ${m[1]}s`],
   [/^\+(\d+)日$/, (m)=>`+${m[1]}d`],
   [/^現像を(\d+)日延ばしたよ$/, (m)=>`Extended development by ${m[1]} day(s)`],
-  [/^毎日のログインで \+(\d+)コイン$/, (m)=>`Daily login +${m[1]} coins`],
-  [/^管理者から \+(\d+)コイン（(.+)）$/, (m)=>`Admin granted +${m[1]} coins (${m[2]})`],
-  [/^コインが ([\d,]+) 調整されました（(.+)）$/, (m)=>`Coins adjusted by ${m[1]} (${m[2]})`],
+  [/^毎日のログインで\s*(?:🪙\s*)?[+＋]([\d,]+)\s*コイン$/, (m)=>`Daily login +${m[1]} coins`],
+  [/^管理者から\s*(?:🪙\s*)?[+＋]([\d,]+)\s*コイン（(.+)）$/, (m)=>`Admin granted +${m[1]} coins (${m[2]})`],
+  [/^コインが\s*(?:🪙\s*)?(-?[\d,]+)\s*調整されました（(.+)）$/, (m)=>`Coins adjusted by ${m[1]} (${m[2]})`],
   [/^アカウント「(.+)」を作成したよ。別の端末でもログインできるよ$/, (m)=>`Account "${m[1]}" created. You can log in on other devices too.`],
   [/^「(.+)」が管理者により削除されました$/, (m)=>`"${m[1]}" was deleted by the admin`],
   [/^「(.+)」から外されました$/, (m)=>`You were removed from "${m[1]}"`],
@@ -472,7 +472,30 @@ const EN_PATTERNS = [
   [/^「(.+)」に参加したよ$/, (m)=>`Joined "${m[1]}"`],
   [/^ギャラリー（(\d+)枚）$/, (m)=>`Gallery (${m[1]})`],
   [/^(\d+)\/(\d+)枚$/, (m)=>`${m[1]}/${m[2]} shots`],
-  [/^(.+)で \+(\d+)コイン$/, (m)=>`${EN_DICT[m[1]]||m[1]} +${m[2]} coins`],
+  /* 旧形式（保存済みの通知・履歴文。絵文字・スペース入り、旧ラベル、丁寧形） */
+  [/^ログインボーナス$/, ()=>"Daily login bonus"],
+  [/^毎日のログイン$/, ()=>"Daily login"],
+  [/^撮影報酬$/, ()=>"Photo reward"],
+  [/^友達参加ボーナス$/, ()=>"Friend joined bonus"],
+  [/^招待ボーナス$/, ()=>"Invite bonus"],
+  [/^現像ボーナス$/, ()=>"Development bonus"],
+  [/^おみくじ当選$/, ()=>"Omikuji prize"],
+  [/^初回ボーナスで\s*(?:🪙\s*)?[+＋]([\d,]+)\s*コイン$/, (m)=>`First-time bonus +${m[1]} coins`],
+  [/^ログインボーナスで\s*(?:🪙\s*)?[+＋]([\d,]+)\s*コイン$/, (m)=>`Daily login bonus +${m[1]} coins`],
+  [/^撮影報酬で\s*(?:🪙\s*)?[+＋]([\d,]+)\s*コイン$/, (m)=>`Photo reward +${m[1]} coins`],
+  [/^管理者により\s*(?:🪙\s*)?[+＋]([\d,]+)\s*コイン（(.+)）$/, (m)=>`Admin granted +${m[1]} coins (${m[2]})`],
+  [/^管理者からコインが\s*(?:🪙\s*)?[+＋]([\d,]+)\s*付与されました（(.+)）$/, (m)=>`Admin granted +${m[1]} coins (${m[2]})`],
+  [/^コインが\s*(?:🪙\s*)?[+＋]([\d,]+)\s*付与されました（(.+)）$/, (m)=>`Granted +${m[1]} coins (${m[2]})`],
+  [/^「(.+)」が現像されました$/, (m)=>`"${m[1]}" has been developed`],
+  [/^「(.+)」の現像が完了しました$/, (m)=>`"${m[1]}" has been developed`],
+  [/^「(.+)」の現像が完了したよ$/, (m)=>`"${m[1]}" has been developed`],
+  [/^(.+?)さんが「(.+)」に参加しました$/, (m)=>`${m[1]} joined "${m[2]}"`],
+  [/^(.+?)さんが「(.+)」で撮影しました$/, (m)=>`${m[1]} took a photo in "${m[2]}"`],
+  [/^(.+?)さんが「(.+)」から退出しました$/, (m)=>`${m[1]} left "${m[2]}"`],
+  [/^「(.+)」から退出しました$/, (m)=>`You left "${m[1]}"`],
+  [/^「(.+)」の現像が延長されました$/, (m)=>`Development of "${m[1]}" was extended`],
+  [/^問い合わせに返信が届きました$/, ()=>"You got a reply to your message"],
+  [/^(.+?)で\s*(?:🪙\s*)?[+＋]([\d,]+)\s*コイン$/, (m)=>`${trText(m[1])} +${m[2]} coins`],
   [/^依頼ID：@(.+)$/, (m)=>`Requested ID: @${m[1]}`],
   [/^パスワードをリセットしました。\nID：(.+)\n仮パスワード：(.+)\nこの仮パスワードでログインして、設定から自分のパスワードに変更してね。仮パスワードは他の人に教えないでね。$/,
     (m)=>`Your password has been reset.\nID: ${m[1]}\nTemporary password: ${m[2]}\nLog in with this temporary password, then change it to your own in Settings. Don't share it with anyone.`],
@@ -481,13 +504,16 @@ function trText(s){
   if(LANG!=="en" || typeof s!=="string") return s;
   const t = s.trim();
   if(!t || !/[ぁ-んァ-ヶ一-龠]/.test(t)) return s;
-  let v = EN_DICT[t];
+  /* 旧通知・履歴文のコイン絵文字は除去して照合する（¥マークはアイコン側で表示） */
+  const t2 = t.replace(/🪙️?\s*/g, "");
+  let v = EN_DICT[t2];
   if(v==null){
     for(const [re,rep] of EN_PATTERNS){
-      const m = t.match(re);
+      const m = t2.match(re);
       if(m){ v = rep(m); break; }
     }
   }
+  if(v==null) v = (t2!==t) ? t2 : null;
   if(v==null) return s;
   const i = s.indexOf(t);
   return s.slice(0,i) + v + s.slice(i+t.length);
