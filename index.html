@@ -344,6 +344,49 @@ body{-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;text-rendering:aut
 .bellbtn svg,.gearbtn svg{stroke-width:2.4}
 .homebar .join{font-weight:800;color:#000}
 .sec{color:#6e6e73}
+
+/* v2.2.11 下部バーを画面下端へ（flex配置＋lvh）＋ヘッダー鮮明化 */
+html,body{height:100lvh}
+body{inset:auto;top:0;left:0;right:0;height:100lvh}
+.bottombar{position:relative;left:auto;right:auto;bottom:auto;transform:none;width:100%;max-width:430px;flex:none;margin:0 auto;padding:8px 16px calc(4px + env(safe-area-inset-bottom));background:#fff}
+main{padding-bottom:20px}
+header{filter:none;transform:none;opacity:1;backdrop-filter:none;-webkit-backdrop-filter:none}
+.logo{font-weight:600;color:#000;filter:none;transform:none;opacity:1}
+.ver{font-size:9.5px;color:#6e6e73;font-weight:700}
+.coinpill{font-size:14px;font-weight:800;color:#000;background:#ececf0}
+.helpbtn,.bellbtn,.gearbtn{color:#111;background:#ececf0;filter:none;transform:none;opacity:1}
+.helpbtn{font-weight:800}
+.bellbtn svg,.gearbtn svg{stroke-width:2.6}
+
+/* v2.2.11 ホームを本家レイアウト・比率に */
+header{flex-wrap:wrap;gap:10px;border-bottom:0;padding:calc(16px + env(safe-area-inset-top)) 18px 4px}
+.logo{order:1;font-size:40px;font-weight:600;letter-spacing:0;color:#000;line-height:1.05}
+header .sp{order:2}
+.helpbtn{order:3}.gearbtn{order:4}
+.helpbtn,.gearbtn{width:56px;height:56px;background:#f2f2f4;color:#55565a}
+.helpbtn{font-size:24px;font-weight:500}
+.gearbtn svg{width:28px;height:28px;stroke-width:2}
+.ver{order:5;flex-basis:100%;height:0;overflow:visible;position:relative;top:-2px;font-size:9.5px;color:#8e8e93;font-weight:700;margin:0}
+.coinpill{order:6;position:relative;top:-14px;margin-left:64px;padding:4px 9px;font-size:12px;background:#f2f2f4;color:#111}
+.coinpill .coinic{width:14px;height:14px}
+.bellwrap{order:7;position:relative;top:-14px}
+.bellbtn{width:28px;height:28px;background:#f2f2f4;color:#55565a}
+.bellbtn svg{width:16px;height:16px;stroke-width:2.2}
+main{padding:2px 18px 20px}
+.sec{font-size:15px;font-weight:600;color:#8e8e93;letter-spacing:.12em;margin:20px 0 12px}
+.emptybox{min-height:324px;background:#f5f5f7;border-radius:8px;padding:24px}
+.emptybox .filmstrip{width:54px;height:54px;color:#aeaeb2}
+.emptybox .et{margin-top:14px;font-size:15px;color:#8e8e93;font-weight:500}
+.cards{grid-template-columns:repeat(3,1fr);gap:16px 10px}
+.cover{aspect-ratio:1/1.15;border-radius:4px}
+.ft{font-size:13px;font-weight:600;text-align:center;margin-top:8px}
+.fs{font-size:11px;justify-content:center;text-align:center}
+.samplecard .ft{color:#8e8e93}.samplecard .fs{color:#c7c7cc}
+.bottombar{padding:8px 18px calc(4px + env(safe-area-inset-bottom))}
+.homebar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:#fff;border:1px solid #e8e8ec;border-radius:20px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.10)}
+.homebar .join{flex:none;justify-self:start;font-size:15px;font-weight:600;color:#6e6e73;padding:10px 2px;white-space:nowrap}
+.homebar .join svg{width:24px;height:24px}
+.homebar .plus{width:64px;height:56px;border-radius:16px;background:#000;font-size:30px;font-weight:400;justify-self:center}
 </style>
 </head>
 <body>
@@ -354,7 +397,7 @@ body{-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;text-rendering:aut
 <div id="app">
   <header>
     <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
-    <div class="logo">memory.</div><div class="ver">v2.2.10</div>
+    <div class="logo">memory.</div><div class="ver">v2.2.11</div>
     <div class="sp"></div>
     <button class="coinpill" id="coinBtn" aria-label="コイン残高"><svg class="coinic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="12" y="16.4" text-anchor="middle" font-family="-apple-system,Hiragino Sans,sans-serif" font-size="12.5" font-weight="800" fill="currentColor">¥</text></svg> <span id="coinBal">-</span></button>
     <span class="bellwrap"><button class="bellbtn" id="bellBtn" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></button><span class="badge-dot" id="bellBadge" style="display:none">0</span></span>
@@ -362,7 +405,7 @@ body{-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;text-rendering:aut
     <button class="gearbtn" id="gearBtn" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
   </header>
   <main id="main"></main>
-</div>
+  </div>
 <div class="bottombar" id="bottombar" style="display:none"></div>
 
 <div id="camview">
@@ -418,7 +461,7 @@ body{-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;text-rendering:aut
 <script>
 "use strict";
 const API = "https://minna-film-api.eternity-73a2e8d5.workers.dev";
-const VERSION = "2.2.10";
+const VERSION = "2.2.11";
 const FILTERS = {
   none:{label:"No Filter", desc:"Original colors, no effect", css:"none"},
   portra400:{label:"Portra 400", desc:"Warm skin tones, soft contrast", css:"sepia(.45) saturate(1.25) contrast(1.08) brightness(1.03)"},
