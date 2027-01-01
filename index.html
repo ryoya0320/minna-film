@@ -99,9 +99,9 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 .lockbox{text-align:center;padding:24px 10px;color:var(--sub);line-height:1.75}
 .lockbox .ic{font-size:32px}
 /* シート */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:end center;z-index:50}
+.modal{position:fixed;top:0;left:0;right:0;height:100vh;height:100svh;background:rgba(0,0,0,.45);display:none;place-items:end center;z-index:50}
 .modal.open{display:grid}
-.sheet{background:#fff;width:min(430px,100%);border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto;position:relative;transition:transform .25s}
+.sheet{background:#fff;width:min(430px,100%);border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-height:92svh;overflow:auto;-webkit-overflow-scrolling:touch;position:relative;transition:transform .25s}
 .donepill{position:absolute;top:12px;right:14px;background:var(--fill);color:var(--ink);border:0;border-radius:999px;padding:7px 15px;font-weight:700;font-size:13px;cursor:pointer;z-index:1}
 .sheet .g{text-align:center;font-size:11.5px;color:var(--sub);font-weight:600;margin-top:10px}
 .sheet .ttl{text-align:center;font-size:17px;font-weight:700;margin-top:4px;padding:0 64px}
@@ -121,7 +121,7 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:min(88vw,380px);text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
 /* カメラ */
-#camview{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#000;z-index:40;display:none;flex-direction:column}
+#camview{position:fixed;top:0;height:100vh;height:100svh;max-height:100svh;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#000;z-index:40;display:none;flex-direction:column}
 #camview.open{display:flex}
 #camwrap{flex:1;position:relative;overflow:hidden;min-height:0}
 #cam{width:100%;height:100%;object-fit:cover}
@@ -137,30 +137,31 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 #shutter:active i{transform:scale(.9)}
 #shutter:disabled{opacity:.35}
 #flashfx{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
-#lightbox{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);background:rgba(0,0,0,.96);z-index:55;display:none;flex-direction:column}
+#lightbox{position:fixed;top:0;height:100vh;height:100svh;max-height:100svh;left:50%;transform:translateX(-50%);width:min(430px,100%);background:rgba(0,0,0,.96);z-index:55;display:none;flex-direction:column}
 #lightbox.open{display:flex}
 #lbimg{flex:1;object-fit:contain;width:100%;min-height:0}
 .lbbar{padding:12px 14px calc(12px + env(safe-area-inset-bottom));color:#fff;display:flex;gap:8px;align-items:center}
 .lbbtn{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:9px 14px;font-weight:700;font-size:13.5px;cursor:pointer;flex:none}
-#developfx{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#000;z-index:70;display:none;place-items:center;color:#fff;text-align:center}
+#developfx{position:fixed;top:0;height:100vh;height:100svh;max-height:100svh;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#000;z-index:70;display:none;place-items:center;color:#fff;text-align:center}
 #developfx.open{display:grid}
 #developfx .m{font-family:var(--serif);font-size:60px;font-weight:700;animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
 .spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite;margin:28px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 /* v2 */
-#splash{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#000;color:#fff;z-index:90;display:grid;place-items:center;transition:opacity .5s}
+#splash{position:fixed;top:0;height:100vh;height:100svh;max-height:100svh;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#000;color:#fff;z-index:90;display:grid;place-items:center;transition:opacity .5s}
 #splash .m{font-family:var(--serif);font-size:72px;font-weight:700}
 #splash.hide{opacity:0;pointer-events:none}
-#onboard{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#000;color:#fff;z-index:80;display:none;flex-direction:column}
+#onboard{position:fixed;top:0;height:100vh;height:100svh;max-height:100svh;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#000;color:#fff;z-index:80;display:none;flex-direction:column}
 #onboard.open{display:flex}
-.obslide{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 26px;overflow-y:auto;animation:fadein .45s}
+.obslide{flex:1;min-height:0;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 24px 6px;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:fadein .45s}
+.obinner{margin:auto 0}
 .oblabel{font-size:10.5px;letter-spacing:.3em;color:#aeaeb2;font-weight:700;text-align:center}
-.obhead{font-family:var(--serif);font-size:29px;font-weight:700;text-align:center;line-height:1.4;margin-top:14px}
-.obsub{text-align:center;color:#c7c7cc;font-size:13.5px;line-height:1.75;margin-top:14px}
-.obmock{margin:24px auto 0;width:min(228px,62vw);aspect-ratio:3/4.4;border-radius:26px;background:#fff;color:var(--ink);padding:16px;box-shadow:0 24px 60px rgba(255,255,255,.14);overflow:hidden;flex:none}
-.obfoot{padding:14px 22px calc(20px + env(safe-area-inset-bottom))}
-.obdots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.obhead{font-family:var(--serif);font-size:25px;font-weight:700;text-align:center;line-height:1.35;margin-top:10px}
+.obsub{text-align:center;color:#c7c7cc;font-size:13px;line-height:1.65;margin-top:12px}
+.obmock{margin:18px auto 0;width:min(196px,52vw,25svh);aspect-ratio:3/4.4;border-radius:26px;background:#fff;color:var(--ink);padding:16px;box-shadow:0 24px 60px rgba(255,255,255,.14);overflow:hidden;flex:none}
+.obfoot{flex:none;padding:10px 22px calc(16px + env(safe-area-inset-bottom))}
+.obdots{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
 .obdots i{width:6px;height:6px;border-radius:50%;background:#48484a}
 .obdots i.on{background:#fff}
 @keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
@@ -208,10 +209,10 @@ textarea{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px
 .pullhint{text-align:center;color:var(--sub);font-size:11.5px;height:0;overflow:hidden;transition:height .2s}
 /* 横画面：ボタンが画面外に行かないよう詰める */
 @media (max-height:500px){
-  .obmock{width:min(150px,38vw);margin-top:14px}
-  .obhead{font-size:23px;margin-top:8px}
+  .obmock{width:min(130px,34vw,34svh);margin-top:10px}
+  .obhead{font-size:21px;margin-top:6px}
   .obsub{margin-top:8px}
-  .obslide{padding:14px 26px}
+  .obslide{padding:8px 24px 4px}
   #splash .m{font-size:54px}
   .samplewrap{max-width:210px}
   .cambottom{padding:8px 20px calc(10px + env(safe-area-inset-bottom))}
@@ -226,7 +227,7 @@ textarea{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px
 <div id="app">
   <header>
     <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
-    <div class="logo">memory.</div><div class="ver">v2.0.1</div>
+    <div class="logo">memory.</div><div class="ver">v2.0.2</div>
     <div class="sp"></div>
     <button class="coinpill" id="coinBtn" aria-label="コイン残高">🪙 <span id="coinBal">-</span></button>
     <span class="bellwrap"><button class="iconbtn" id="bellBtn" aria-label="通知">
@@ -558,7 +559,7 @@ function showOnboarding(replay){
   const render=()=>{
     const sl=OB_SLIDES[obStep], last=obStep===OB_SLIDES.length-1;
     ob.innerHTML=`
-      <div class="obslide">
+      <div class="obslide"><div class="obinner">
         ${sl.label?`<div class="oblabel">${sl.label}</div>`:""}
         <div class="obhead">${sl.head}</div>
         <div class="obmock">
@@ -572,11 +573,11 @@ function showOnboarding(replay){
           </div>
         </div>
         <div class="obsub">${sl.sub}</div>
-      </div>
+      </div></div>
       <div class="obfoot">
         <div class="obdots">${OB_SLIDES.map((_,i)=>`<i class="${i===obStep?"on":""}"></i>`).join("")}</div>
         <button class="btn" id="obNext" style="background:#fff;color:#000">${last?"はじめる":"次へ"}</button>
-        ${last?"":'<button class="btn" id="obSkip" style="background:none;color:#aeaeb2;margin-top:6px">スキップ</button>'}
+        ${last?"":'<button class="btn" id="obSkip" style="background:none;color:#aeaeb2;margin-top:4px;padding:10px">スキップ</button>'}
       </div>`;
     const finish=()=>{
       ob.classList.remove("open");
