@@ -17,6 +17,7 @@ function makeCode() {
   return s;
 }
 const isDeveloped = (f) => !!f.developedAt || Date.now() >= f.developAt;
+function jstDayKey(ts) { return new Date(ts + 9 * 3600000).toISOString().slice(0, 10); }
 const COLORS = ["#111111","#ff5c8a","#ff8a3d","#f5b301","#34c759","#0a84ff","#7d5cff","#ff375f"];
 const safeColor = (c, dflt) => COLORS.includes(c) ? c : (dflt || COLORS[0]);
 function publicFilm(f, deviceId) {
@@ -28,6 +29,8 @@ function publicFilm(f, deviceId) {
     ok: true, code: f.code, title: f.title, titleColor: safeColor(f.titleColor),
     filter: f.filter, gallery: f.gallery,
     maxPeople: f.maxPeople, shotsPerPerson: f.shotsPerPerson,
+    dailyLimit: f.dailyLimit || null,
+    myTodayShots: f.photos.filter((ph) => ph.deviceId === deviceId && jstDayKey(ph.ts) === jstDayKey(Date.now())).length,
     createdAt: f.createdAt, developAt: f.developAt, developed: dev,
     isCreator: f.creatorId === deviceId, joined: !!me,
     joinClosed: !!f.joinClosed, allowUpload: f.allowUpload !== false,
@@ -83,10 +86,10 @@ async function deletePhotoData(env, f, ph) {
 
 /* ---------- アプリ内コイン（現金購入なし） ---------- */
 const jstDay = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
-// 本家はフィルム価格が参加人数に応じて100円刻みで変わる（100〜7,500円）。
-// Web版はユーザーの希望で合計撮影枚数連動にする：人数×枚数/人×10（下限200・上限7,500）。
-function filmCost(maxPeople, shotsPerPerson) {
-  return Math.min(7500, Math.max(200, Math.round(maxPeople) * Math.round(shotsPerPerson) * 10));
+// 本家仕様（実画面で確認）：人数は¥0、価格は1人あたり枚数連動。
+// 100枚=1,000、365枚=3,600、500枚=5,000 → 枚数×10を100刻みで切り下げ（下限なし）。
+function filmCost(shotsPerPerson) {
+  return Math.floor(Math.round(shotsPerPerson) * 10 / 100) * 100;
 }
 async function loadWallet(env, deviceId) {
   const raw = await env.MINNA.get("coin:" + deviceId, { cacheTtl: 30 });
@@ -242,9 +245,10 @@ export default {
         if (!b.deviceId || !b.title) return err("タイトルと端末IDが必要です");
         const now = Date.now();
         const maxPeople = Math.min(100, Math.max(2, Number(b.maxPeople) || 10));
-        const shotsPerPerson = Math.min(100, Math.max(1, Number(b.shotsPerPerson) || 10));
+        const shotsPerPerson = Math.min(500, Math.max(1, Number(b.shotsPerPerson) || 10));
+        const dailyLimit = [1, 3, 5, 10].includes(Number(b.dailyLimit)) ? Number(b.dailyLimit) : null;
         const developAt = Math.max(now + 60 * 1000, Number(b.developAt) || now + 86400000);
-        const cost = filmCost(maxPeople, shotsPerPerson);
+        const cost = filmCost(shotsPerPerson);
         const wallet = await loadWallet(env, b.deviceId);
         if (wallet.balance < cost) {
           return json({ ok: false, error: `コインが足りません（必要 ${cost} / 残高 ${wallet.balance}）`,
@@ -255,7 +259,7 @@ export default {
         const film = {
           code, title: String(b.title).slice(0, 40), titleColor: safeColor(b.titleColor),
           creatorId: b.deviceId,
-          maxPeople, shotsPerPerson, developAt,
+          maxPeople, shotsPerPerson, dailyLimit, developAt,
           filter: ["standard","retro","mono","warm","cool","fade"].includes(b.filter) ? b.filter : "retro",
           gallery: ["lock","blur","none"].includes(b.gallery) ? b.gallery : "lock",
           allowUpload: b.allowUpload !== false, joinClosed: false, hasCover: false,
@@ -334,6 +338,12 @@ export default {
           if (isDeveloped(f)) return err("もう現像済みなので撮れません");
           const mine = f.photos.filter((p) => p.deviceId === b.deviceId).length;
           if (mine >= f.shotsPerPerson) return err("撮影枚数の上限に達しました");
+          if (f.dailyLimit) {
+            const todayCount = f.photos.filter((p) => p.deviceId === b.deviceId &&
+              jstDayKey(p.ts) === jstDayKey(Date.now())).length;
+            if (todayCount >= f.dailyLimit)
+              return err(`今日の撮影上限（1日${f.dailyLimit}枚）に達しました。また明日撮ってね`, 429);
+          }
           if (b.source === "upload" && f.allowUpload === false) return err("このフィルムはカメラロールからの追加が禁止されています", 403);
           if (!b.dataUrl || !String(b.dataUrl).startsWith("data:image/jpeg;base64,")) return err("写真データが不正です");
           if (b.dataUrl.length > 2800000) return err("写真が大きすぎます");

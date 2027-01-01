@@ -182,6 +182,28 @@ input[type=text],input[type=number],input[type=datetime-local]{width:100%;paddin
 .swatch.on{border-color:#fff;box-shadow:0 0 0 2px var(--ink)}
 .numgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 .numgrid .chip{padding:10px 0;text-align:center}
+/* 本家フィルム設定画面 */
+.roundbtn{width:38px;height:38px;border-radius:50%;background:var(--fill);border:0;color:var(--ink);font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;flex:none;padding:0}
+.btn.rect{border-radius:14px}
+.pkgband{position:relative;border-radius:16px;overflow:hidden;height:76px;margin:6px 0 4px;background:linear-gradient(140deg,#c9d6e2,#e8d5dd 55%,#d9e4d2)}
+.pkgband .blurbg{position:absolute;inset:-18px;filter:blur(14px) saturate(1.15);background:linear-gradient(140deg,#8fb4d6,#e5b7c8 55%,#a9c79b)}
+.pkgband img{position:absolute;inset:-18px;width:calc(100% + 36px);height:calc(100% + 36px);object-fit:cover;filter:blur(14px) saturate(1.15)}
+.pkgbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.94);color:var(--ink);border:0;border-radius:999px;padding:10px 22px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.14);white-space:nowrap}
+.settitle{letter-spacing:.34em;color:var(--sub);font-weight:700;font-size:13px;margin:18px 0 2px}
+.sethead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 0 9px}
+.sethead .lb{font-weight:700;font-size:15px}
+.sethead .amt{color:var(--sub);font-weight:700;font-size:14px;flex:none}
+.sethead .note{color:var(--sub);font-size:11px;text-align:right}
+.selgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.selgrid.c5{grid-template-columns:repeat(5,1fr)}
+.selbtn{padding:13px 0;border:1px solid #e2e2e7;background:#fff;color:var(--ink);border-radius:12px;font-weight:600;font-size:15px;cursor:pointer;text-align:center}
+.selgrid.c5 .selbtn{font-size:13.5px;padding:12px 0}
+.selbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:14px}
+.stepper .stbtn{width:46px;height:46px;border-radius:50%;background:var(--fill);border:0;font-size:23px;font-weight:600;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.stepper .stbtn:disabled{opacity:.3}
+.stepper input{width:104px;text-align:center;font-size:22px;font-weight:800;background:none;padding:6px 0;border-radius:10px}
+.stepper .unit{color:var(--sub);font-weight:600;font-size:13px;margin-left:-12px}
 .switch{position:relative;width:48px;height:29px;border-radius:999px;background:#e5e5ea;border:0;cursor:pointer;flex:none;transition:.2s}
 .switch i{position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:.2s}
 .switch.on{background:#34c759}.switch.on i{left:22px}
@@ -230,7 +252,7 @@ textarea{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px
 <div id="app">
   <header>
     <button class="back" id="backBtn" style="display:none" aria-label="戻る">‹</button>
-    <div class="logo">memory.</div><div class="ver">v2.0.5</div>
+    <div class="logo">memory.</div><div class="ver">v2.0.6</div>
     <div class="sp"></div>
     <button class="coinpill" id="coinBtn" aria-label="コイン残高">🪙 <span id="coinBal">-</span></button>
     <span class="bellwrap"><button class="iconbtn" id="bellBtn" aria-label="通知">
@@ -297,7 +319,7 @@ textarea{width:100%;padding:12px 14px;border:0;border-radius:12px;font-size:16px
 <script>
 "use strict";
 const API = "https://minna-film-api.eternity-73a2e8d5.workers.dev";
-const VERSION = "2.0.5";
+const VERSION = "2.0.6";
 const FILTERS = {
   standard:{label:"ColorPlus 200", css:"none"},
   retro:{label:"Portra 400", css:"sepia(.45) saturate(1.25) contrast(1.08) brightness(1.03)"},
@@ -318,7 +340,7 @@ let myName = localStorage.getItem("mf_name") || "";
 let myCodes = JSON.parse(localStorage.getItem("mf_codes") || "[]");
 let view = {name:"home"};
 let film = null;
-let draft = {title:"", titleColor:"#ff5c8a", coverDataUrl:null, people:10, shots:10, filter:"retro", gallery:"lock", allowUpload:true, preset:"7d", custom:""};
+let draft = {title:"", titleColor:"#ff5c8a", coverDataUrl:null, people:10, peoplePlus:false, shots:10, shotsPlus:false, dailyLimit:null, filter:"retro", gallery:"lock", allowUpload:true, preset:"7d", custom:""};
 let createStep = 0;
 let stream = null, facing = "environment", torchOn = false, camZoom = 1, camTimer = 0;
 let countdownTimer = null, lbPhoto = null;
@@ -602,9 +624,9 @@ function showOnboarding(replay){
 function ensureName(then){ if(myName) then(); else askName(then); }
 
 /* ---------- コイン ---------- */
-// 本家は参加人数連動（100〜7,500円）だが、ユーザーの希望で合計撮影枚数連動に変更。
-// 価格＝参加人数×1人あたり枚数×10コイン（下限200・上限7,500）
-function filmCostJS(people,shots){ return Math.min(7500, Math.max(200, Math.round(people)*Math.round(shots)*10)); }
+// 本家仕様：人数は¥0、価格は1人あたり枚数連動（100枚=1,000、365枚=3,600、500枚=5,000）。
+// 価格＝1人あたり枚数×10を100刻みで切り下げ（下限なし）
+function filmCostJS(shots){ return Math.floor(Math.round(shots)*10/100)*100; }
 function updateCoinPill(){ $("#coinBal").textContent=wallet?wallet.balance.toLocaleString():"-"; }
 async function loadWallet(){
   try{ const r=await api(`/api/wallet?d=${deviceId}`); wallet=r.wallet; updateCoinPill(); }
@@ -620,7 +642,7 @@ function walletSheet(){
   openSheet(`<button class="donepill" id="sheetDone">完了</button>
     <div class="g">コイン残高</div>
     <div class="walletbal">🪙 ${wallet?wallet.balance.toLocaleString():"-"}</div>
-    <p class="hint">フィルムの価格は合計撮影枚数で決まるよ（人数×枚数/人×10コイン、下限200・上限7,500）。<br>現金では買えない。毎日ログインして貯めよう。</p>
+    <p class="hint">フィルムの価格は1人あたりの枚数で決まるよ（人数は無料。10枚=100、100枚=1,000、500枚=5,000コイン）。<br>現金では買えない。毎日ログインして貯めよう。</p>
     <div class="sec">コインの貯め方</div>
     <div>
       <div class="earnrow"><span>初回ボーナス</span><span class="v">+200</span></div>
@@ -725,13 +747,39 @@ function draftDevelopAt(){
   if(draft.preset==="custom") return draft.custom ? new Date(draft.custom).getTime() : null;
   return Date.now()+PERIOD_MS[draft.preset];
 }
+/* パッケージ（本家にあるが中身は未確認のため、設定プリセットとして推定実装） */
+const PACKAGES=[
+  {name:"週末のおでかけ",desc:"5人・1人20枚・1日5枚まで・7日間",people:5,peoplePlus:false,shots:20,dailyLimit:5,preset:"7d"},
+  {name:"旅行",desc:"10人・1人50枚・制限なし・30日間",people:10,peoplePlus:false,shots:50,dailyLimit:null,preset:"30d"},
+  {name:"毎日1枚・1年",desc:"2人・1人365枚・1日1枚まで・365日間",people:2,peoplePlus:false,shots:365,dailyLimit:1,preset:"365d"},
+  {name:"イベント・大人数",desc:"60+（上限100人）・1人100枚・制限なし・7日間",people:100,peoplePlus:true,shots:100,dailyLimit:null,preset:"7d"},
+];
+function packageSheet(){
+  openSheet(`<button class="donepill" id="sheetDone">完了</button>
+    <div class="g">パッケージ</div><div class="ttl">設定セットを選ぶ</div>
+    <p class="hint">よく使う設定をまとめて適用できるよ。あとから自由に変えられる。</p>
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:9px">
+    ${PACKAGES.map((pk,i)=>`<button class="opt" data-pkg="${i}" style="border-radius:14px">
+      <span>${pk.name}<div class="sub" style="font-weight:400;margin-top:2px">${pk.desc}</div></span>
+      <span>🪙 ${filmCostJS(pk.shots).toLocaleString()}</span></button>`).join("")}
+    </div>`);
+  $("#sheetDone").onclick=closeSheet;
+  document.querySelectorAll("[data-pkg]").forEach(el=>el.onclick=()=>{
+    const pk=PACKAGES[Number(el.dataset.pkg)];
+    draft.people=pk.people; draft.peoplePlus=pk.peoplePlus;
+    draft.shots=pk.shots; draft.shotsPlus=![5,10,20,50,100,365].includes(pk.shots);
+    draft.dailyLimit=pk.dailyLimit; draft.preset=pk.preset;
+    closeSheet(); createStep=2; renderCreate();
+    toast(`「${pk.name}」パッケージを適用したよ`);
+  });
+}
 function renderCreate(){
   view={name:"create"}; $("#backBtn").style.display="none"; clearInterval(countdownTimer); setCreateMode(true);
-  const steps=5;
+  const filled=Math.round((createStep+1)/5*7);
   const head=`<div class="stephead">
-      <button class="back" id="stepBack" aria-label="戻る">‹</button>
-      <div class="dots">${Array.from({length:steps},(_,i)=>`<i class="${i<=createStep?"on":""}"></i>`).join("")}</div>
-      <button class="iconbtn" id="stepClose" aria-label="閉じる" style="color:var(--ink);font-size:19px">✕</button>
+      <button class="roundbtn" id="stepBack" aria-label="戻る">‹</button>
+      <div class="dots">${Array.from({length:7},(_,i)=>`<i class="${i<filled?"on":""}"></i>`).join("")}</div>
+      <button class="roundbtn" id="stepClose" aria-label="閉じる" style="font-size:16px">✕</button>
     </div>`;
   let body="", bottom="";
   if(createStep===0){
@@ -745,28 +793,45 @@ function renderCreate(){
       </div>
       <label class="btn ghost small" style="cursor:pointer">カバー写真を選ぶ<input type="file" id="cCover" accept="image/*" hidden></label>
       ${draft.coverDataUrl?'<div style="height:8px"></div><button class="btn ghost small" id="cCoverDel">カバーを外す</button>':""}`;
-    bottom=`<button class="btn" id="stepNext">次へ</button>`;
+    bottom=`<button class="btn rect" id="stepNext">次へ</button>`;
   } else if(createStep===1){
     body=`<div class="steptitle"><div class="g">撮影期間</div><div class="t">いつ現像する？</div></div>
       <div class="optlist">${PERIODS.map(([v,l])=>`<button class="opt ${draft.preset===v?"on":""}" data-v="${v}"><span>${l}</span><span class="ck">✓</span></button>`).join("")}</div>
       <div id="cCustom" style="display:${draft.preset==="custom"?"block":"none"};margin-top:14px">
         <label class="fl">現像する日時</label><input type="datetime-local" id="cWhen" value="${esc(draft.custom)}"></div>`;
-    bottom=`<button class="btn" id="stepNext">次へ</button>`;
+    bottom=`<button class="btn rect" id="stepNext">次へ</button>`;
   } else if(createStep===2){
-    const numChips=(vals,cur)=>vals.map(v=>`<button class="chip ${cur===v?"on":""}" data-v="${v}">${v}</button>`).join("");
-    body=`<div class="steptitle"><div class="g">参加人数・枚数</div><div class="t">みんなで何枚撮る？</div></div>
-      <label class="fl">参加人数（2〜100人）</label>
-      <div class="numgrid" id="cPeopleChips">${numChips([2,3,5,10,15,20,30,50,75,100],draft.people)}</div>
-      <div style="height:10px"></div><input type="number" id="cPeople" min="2" max="100" value="${draft.people}">
-      <label class="fl">枚数 / 人（1〜100枚）・価格は合計枚数で決まる</label>
-      <div class="numgrid" id="cShotsChips">${numChips([1,3,5,10,15,20,24,36,50,100],draft.shots)}</div>
-      <div style="height:10px"></div><input type="number" id="cShots" min="1" max="100" value="${draft.shots}">
+    const peopleOpts=[2,5,10,20,30,40,50,"60+"];
+    const shotsOpts=[5,10,20,50,100,365,"+"];
+    const dailyOpts=[[1,"1"],[3,"3"],[5,"5"],[10,"10"],[null,"制限なし"]];
+    body=`<div class="pkgband">${draft.coverDataUrl?`<img src="${draft.coverDataUrl}" alt="">`:'<div class="blurbg"></div>'}
+        <button class="pkgbtn" id="pkgBtn">パッケージを使う</button></div>
+      <div class="settitle">フィルム設定</div>
+      <div class="sethead"><span class="lb">参加人数</span><span class="amt">🪙 0</span></div>
+      <div class="selgrid" id="cPeopleGrid">${peopleOpts.map(v=>{
+        const on=v==="60+"?draft.peoplePlus:(!draft.peoplePlus&&draft.people===v);
+        return `<button class="selbtn ${on?"on":""}" data-v="${v}">${v}</button>`;}).join("")}</div>
+      <p class="hint" style="text-align:left;margin-top:7px">60+ は上限100人まで参加できるよ。人数で価格は変わらない。</p>
+      <div class="sethead"><span class="lb">一人当たりの撮影枚数</span><span class="amt" id="cShotsCost">🪙 ${filmCostJS(draft.shots).toLocaleString()}</span></div>
+      <div class="selgrid" id="cShotsGrid">${shotsOpts.map(v=>{
+        const on=v==="+"?draft.shotsPlus:(!draft.shotsPlus&&draft.shots===v);
+        return `<button class="selbtn ${on?"on":""}" data-v="${v}">${v}</button>`;}).join("")}</div>
+      <div class="stepper" id="cStepper" style="display:${draft.shotsPlus?"flex":"none"}">
+        <button class="stbtn" id="cShotsMinus" aria-label="減らす">−</button>
+        <input type="number" id="cShotsNum" min="1" max="500" value="${draft.shots}">
+        <span class="unit">枚</span>
+        <button class="stbtn" id="cShotsPlusBtn" aria-label="増やす">＋</button>
+      </div>
+      <p class="hint" style="text-align:left;margin-top:7px">最大500枚まで。価格は枚数×10コイン（100刻み切り下げ）。</p>
+      <div class="sethead"><span class="lb">1日の撮影枚数制限</span><span class="note">1日に一人が撮れる枚数</span></div>
+      <div class="selgrid c5" id="cDailyGrid">${dailyOpts.map(([v,l])=>
+        `<button class="selbtn ${draft.dailyLimit===v?"on":""}" data-v="${v===null?"none":v}">${l}</button>`).join("")}</div>
       <label class="fl">撮影中のギャラリー</label>
       <div class="chips" id="cGallery">${Object.entries(GALLERY).map(([v,l])=>`<button class="chip ${draft.gallery===v?"on":""}" data-v="${v}">${l}</button>`).join("")}</div>
       <p class="hint" style="text-align:left">ロック＝現像まで一切見えない／ぼかし＝ぼんやりだけ見える／制限なし＝すぐ見える</p>
       <div class="setrow"><span>カメラロールから追加<div class="sub2">オフにするとカメラ撮影のみ</div></span>${switchHtml("cAllowUpload",draft.allowUpload)}</div>
-      <div class="kv" style="border:0"><span class="k">必要コイン（合計枚数×10）</span><span class="v" id="cCostNow">🪙 ${filmCostJS(draft.people,draft.shots).toLocaleString()}</span></div>`;
-    bottom=`<button class="btn" id="stepNext">次へ</button>`;
+      <div class="kv" style="border:0"><span class="k">必要コイン（1人${draft.shots}枚）</span><span class="v" id="cCostNow">🪙 ${filmCostJS(draft.shots).toLocaleString()}</span></div>`;
+    bottom=`<button class="btn rect" id="stepNext">次へ</button>`;
   } else if(createStep===3){
     const idx=FILTER_ORDER.indexOf(draft.filter);
     body=`<div class="steptitle"><div class="g">フィルターを選択</div><div class="t">スワイプで選択</div></div>
@@ -779,27 +844,28 @@ function renderCreate(){
         <div class="fname" id="fname">${FILTERS[draft.filter].label}</div>
         <div class="fdots" id="fdots">${FILTER_ORDER.map((_,i)=>`<i class="${i===idx?"on":""}"></i>`).join("")}</div>
       </div>`;
-    bottom=`<button class="btn" id="stepNext">このフィルターにする</button>`;
+    bottom=`<button class="btn rect" id="stepNext">このフィルターにする</button>`;
   } else {
     const dev=draftDevelopAt();
-    const cost=filmCostJS(draft.people,draft.shots);
+    const cost=filmCostJS(draft.shots);
     if(!wallet) loadWallet().then(()=>{ if(view.name==="create"&&createStep===4) renderCreate(); });
     body=`<div class="bigcover">${draft.coverDataUrl?`<img src="${draft.coverDataUrl}" alt="">`:`<div style="position:absolute;inset:0;background:linear-gradient(160deg,${draft.titleColor}33,${draft.titleColor}88)"></div><div class="init">${esc((draft.title||"m").trim()[0]||"m")}</div>`}</div>
       <div style="margin-top:10px">
         <div class="kv"><span class="k">フィルム名</span><span class="v" style="color:${esc(draft.titleColor)}">${esc(draft.title)}</span></div>
         <div class="kv"><span class="k">撮影期間</span><span class="v">${fmtDT(Date.now())} → ${dev?fmtDT(dev):"未設定"}</span></div>
         <div class="kv"><span class="k">フィルター</span><span class="v">${FILTERS[draft.filter].label}</span></div>
-        <div class="kv"><span class="k">参加人数</span><span class="v">${draft.people}人</span></div>
+        <div class="kv"><span class="k">参加人数</span><span class="v">${draft.peoplePlus?"60+（上限100人）":draft.people+"人"}</span></div>
         <div class="kv"><span class="k">枚数 / 人</span><span class="v">${draft.shots}枚</span></div>
+        <div class="kv"><span class="k">1日の撮影制限</span><span class="v">${draft.dailyLimit?draft.dailyLimit+"枚 / 人":"制限なし"}</span></div>
         <div class="kv"><span class="k">ギャラリー</span><span class="v">${GALLERY[draft.gallery]}</span></div>
         <div class="kv"><span class="k">カメラロール追加</span><span class="v">${draft.allowUpload?"許可":"禁止（撮影のみ）"}</span></div>
-        <div class="kv"><span class="k">必要コイン（合計${(draft.people*draft.shots).toLocaleString()}枚×10）</span><span class="v">🪙 ${cost.toLocaleString()}</span></div>
+        <div class="kv"><span class="k">必要コイン（1人${draft.shots}枚×10）</span><span class="v">🪙 ${cost.toLocaleString()}</span></div>
         <div class="kv"><span class="k">コイン残高</span><span class="v">🪙 ${wallet?wallet.balance.toLocaleString():"…"}</span></div>
       </div>
       ${wallet&&wallet.balance<cost?`<p class="hint" style="color:#c0392b;font-weight:700">コインがあと ${(cost-wallet.balance).toLocaleString()} 足りないよ。毎日ログインして貯めよう。</p>`:""}`;
     bottom=(wallet&&wallet.balance<cost)
-      ? `<button class="btn" id="earnBtn">コインの貯め方を見る</button>`
-      : `<button class="btn" id="cMake">🪙 ${cost.toLocaleString()} でフィルムを作成</button>`;
+      ? `<button class="btn rect" id="earnBtn">コインの貯め方を見る</button>`
+      : `<button class="btn rect" id="cMake">🪙 ${cost.toLocaleString()} でフィルムを作成</button>`;
   }
   $("#main").innerHTML=head+body;
   setBottom(bottom);
@@ -843,8 +909,8 @@ function renderCreate(){
       }
     }
     if(createStep===2){
-      draft.people=Math.min(100,Math.max(2,Number($("#cPeople").value)||10));
-      draft.shots=Math.min(100,Math.max(1,Number($("#cShots").value)||10));
+      draft.people=Math.min(100,Math.max(2,draft.people||10));
+      draft.shots=Math.min(500,Math.max(1,draft.shots||10));
     }
     createStep++; renderCreate();
   };
@@ -856,19 +922,43 @@ function renderCreate(){
     });
   }
   if(createStep===2){
-    const wire=(chipId,inputId)=>{ $(chipId).querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
-      $(inputId).value=ch.dataset.v;
-      $(chipId).querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===ch));
-    });};
-    wire("#cPeopleChips","#cPeople"); wire("#cShotsChips","#cShots");
-    const updCost=()=>{ const el=$("#cCostNow");
-      const p=Math.min(100,Math.max(2,Number($("#cPeople").value)||10));
-      const sh=Math.min(100,Math.max(1,Number($("#cShots").value)||10));
-      if(el) el.textContent="🪙 "+filmCostJS(p,sh).toLocaleString(); };
-    $("#cPeople").addEventListener("input",updCost);
-    $("#cShots").addEventListener("input",updCost);
-    $("#cPeopleChips").querySelectorAll(".chip").forEach(ch=>ch.addEventListener("click",updCost));
-    $("#cShotsChips").querySelectorAll(".chip").forEach(ch=>ch.addEventListener("click",updCost));
+    const updCost=()=>{
+      const txt="🪙 "+filmCostJS(draft.shots).toLocaleString();
+      const a=$("#cShotsCost"); if(a) a.textContent=txt;
+      const b=$("#cCostNow"); if(b) b.textContent=txt;
+    };
+    const markOn=(gridId,pred)=>{ $(gridId).querySelectorAll(".selbtn").forEach(ch=>
+      ch.classList.toggle("on",pred(ch.dataset.v))); };
+    $("#pkgBtn").onclick=()=>packageSheet();
+    $("#cPeopleGrid").querySelectorAll(".selbtn").forEach(ch=>ch.onclick=()=>{
+      if(ch.dataset.v==="60+"){ draft.people=100; draft.peoplePlus=true; }
+      else { draft.people=Number(ch.dataset.v); draft.peoplePlus=false; }
+      markOn("#cPeopleGrid",v=>v==="60+"?draft.peoplePlus:(!draft.peoplePlus&&draft.people===Number(v)));
+    });
+    const setShots=v=>{
+      draft.shots=Math.min(500,Math.max(1,Math.round(v)||1));
+      const num=$("#cShotsNum"); if(num) num.value=draft.shots;
+      const minus=$("#cShotsMinus"), plus=$("#cShotsPlusBtn");
+      if(minus) minus.disabled=draft.shots<=1;
+      if(plus) plus.disabled=draft.shots>=500;
+      updCost();
+    };
+    $("#cShotsGrid").querySelectorAll(".selbtn").forEach(ch=>ch.onclick=()=>{
+      if(ch.dataset.v==="+"){ draft.shotsPlus=true; }
+      else { draft.shotsPlus=false; draft.shots=Number(ch.dataset.v); }
+      markOn("#cShotsGrid",v=>v==="+"?draft.shotsPlus:(!draft.shotsPlus&&draft.shots===Number(v)));
+      $("#cStepper").style.display=draft.shotsPlus?"flex":"none";
+      setShots(draft.shots);
+    });
+    $("#cShotsMinus").onclick=()=>setShots(draft.shots-1);
+    $("#cShotsPlusBtn").onclick=()=>setShots(draft.shots+1);
+    $("#cShotsNum").addEventListener("input",e=>setShots(Number(e.target.value)||1));
+    $("#cShotsNum").addEventListener("change",e=>setShots(Number(e.target.value)||1));
+    setShots(draft.shots);
+    $("#cDailyGrid").querySelectorAll(".selbtn").forEach(ch=>ch.onclick=()=>{
+      draft.dailyLimit=ch.dataset.v==="none"?null:Number(ch.dataset.v);
+      markOn("#cDailyGrid",v=>(v==="none"?null:Number(v))===draft.dailyLimit);
+    });
     $("#cGallery").querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
       draft.gallery=ch.dataset.v;
       $("#cGallery").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===ch));
@@ -903,7 +993,7 @@ function renderCreate(){
     try{
       const f=await api("/api/films",{method:"POST",body:{deviceId,name:myName,color:myColor,title:draft.title,
         titleColor:draft.titleColor,coverDataUrl:draft.coverDataUrl,allowUpload:draft.allowUpload,
-        maxPeople:draft.people,shotsPerPerson:draft.shots,
+        maxPeople:draft.people,shotsPerPerson:draft.shots,dailyLimit:draft.dailyLimit,
         developAt:draftDevelopAt(),filter:draft.filter,gallery:draft.gallery}});
       remember(f.code); film=f; setWallet(f.wallet); renderFilm(); inviteSheet();
       toast(`🪙 ${f.coinCost.toLocaleString()} コインでフィルムを作成したよ`);
@@ -968,11 +1058,12 @@ function renderFilm(){
   if(!film) return;
   view={name:"film",code:film.code}; $("#backBtn").style.display="block"; setCreateMode(false);
   const left=film.shotsPerPerson-film.myShots;
-  const canShoot=film.joined && !film.developed && left>0;
+  const dailyLeft=film.dailyLimit?film.dailyLimit-(film.myTodayShots||0):Infinity;
+  const canShoot=film.joined && !film.developed && left>0 && dailyLeft>0;
   setBottom(film.developed
     ? `<button class="btn" id="saveAll">全部保存（${film.photoCount}枚）</button>`
     : `<div class="row"><button class="btn ghost" id="inviteBtn">友達を招待</button>
-       <button class="btn" id="shootBtn" ${canShoot?"":"disabled"}>撮る（残り${Math.max(0,left)}枚）</button></div>`);
+       <button class="btn" id="shootBtn" ${canShoot?"":"disabled"}>${dailyLeft<=0?"今日の上限まで撮ったよ":`撮る（残り${Math.max(0,left)}枚）`}</button></div>`);
   const inv=$("#inviteBtn"); if(inv) inv.onclick=inviteSheet;
   const sh=$("#shootBtn"); if(sh) sh.onclick=()=>ensureName(openCamera);
   const sa=$("#saveAll"); if(sa) sa.onclick=saveAll;
@@ -1014,6 +1105,7 @@ function renderFilm(){
       <div class="kv"><span class="k">フィルター</span><span class="v">${FILTERS[film.filter].label}</span></div>
       <div class="kv"><span class="k">参加人数</span><span class="v">${film.participants.length} / ${film.maxPeople}人</span></div>
       <div class="kv"><span class="k">枚数 / 人</span><span class="v">${film.shotsPerPerson}枚</span></div>
+      <div class="kv"><span class="k">1日の撮影制限</span><span class="v">${film.dailyLimit?film.dailyLimit+"枚 / 人（今日 "+(film.myTodayShots||0)+"枚）":"制限なし"}</span></div>
       <div class="kv"><span class="k">ギャラリー</span><span class="v">${GALLERY[film.gallery]}</span></div>
       <div class="kv"><span class="k">参加受付</span><span class="v">${film.joinClosed?"締切中":"受付中"}</span></div>
       <div class="kv"><span class="k">カメラロール追加</span><span class="v">${film.allowUpload?"許可":"禁止（撮影のみ）"}</span></div>
@@ -1238,8 +1330,9 @@ function updateCamUI(){
   $("#camRemain").textContent=remainShort(film.developAt)+" ・ "+FILTERS[film.filter].label;
   $("#cam").style.filter=FILTERS[film.filter].css;
   const left=film.shotsPerPerson-film.myShots;
+  const dailyLeft=film.dailyLimit?film.dailyLimit-(film.myTodayShots||0):Infinity;
   $("#shotsLeft").textContent=Math.max(0,left);
-  $("#shutter").disabled=left<=0;
+  $("#shutter").disabled=left<=0||dailyLeft<=0;
   $("#filePickLabel").style.visibility=film.allowUpload?"visible":"hidden";
 }
 async function startStream(){
@@ -1345,6 +1438,7 @@ $("#filePick").onchange=async e=>{
 };
 async function processAndUpload(src, w, h, source){
   if(film.myShots>=film.shotsPerPerson) return toast("もう上限まで撮ったよ");
+  if(film.dailyLimit && (film.myTodayShots||0)>=film.dailyLimit) return toast("今日の撮影上限に達したよ。また明日撮ってね");
   $("#shutter").disabled=true;
   try{
     const scale=Math.min(1,1280/Math.max(w,h));
@@ -1383,7 +1477,7 @@ async function processAndUpload(src, w, h, source){
     updateCamUI();
     if(film.myShots>=film.shotsPerPerson) toast("上限まで撮ったよ。現像を待とう");
   }catch(e){ toast(e.message||"アップロードできなかった"); }
-  $("#shutter").disabled=film.myShots>=film.shotsPerPerson;
+  $("#shutter").disabled=film.myShots>=film.shotsPerPerson||(film.dailyLimit&&(film.myTodayShots||0)>=film.dailyLimit);
 }
 
 /* ---------- 起動 ---------- */
